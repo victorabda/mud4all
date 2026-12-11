@@ -5,7 +5,8 @@ name: Instaladores
 #   Windows 10 e 11     -> MUD4all-Setup-<versão>.exe                  (Python 3.13)
 #   Windows 7 e 8       -> MUD4all-Setup-<versão>-Windows7-8.exe       (Python 3.8, experimental)
 #   Windows 32 bits     -> MUD4all-Setup-<versão>-Windows-32bits.exe   (Python 3.8 x86, experimental)
-#   macOS Apple Silicon -> MUD4all-<versão>-macOS-AppleSilicon.dmg     (experimental)
+#   macOS Apple Silicon -> MUD4all-<versão>-macOS-AppleSilicon.dmg
+#   macOS Intel         -> MUD4all-<versão>-macOS-Intel.dmg            (experimental)
 #   Debian e Ubuntu     -> mud4all_<versão>_amd64.deb                  (experimental)
 #
 # Se um experimental falhar, os outros são publicados do mesmo jeito.
@@ -120,9 +121,22 @@ jobs:
           if-no-files-found: error
 
   macos:
-    name: macOS Apple Silicon (experimental)
-    runs-on: macos-latest
-    continue-on-error: true
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # O build_macos.py gera para o processador da máquina em que roda.
+        include:
+          - name: macOS Apple Silicon
+            runner: macos-latest
+            artifact: MUD4all-macOS-AppleSilicon
+            experimental: false
+          - name: macOS Intel (experimental)
+            runner: macos-15-intel  # o GitHub mantém máquinas Intel só até 2027
+            artifact: MUD4all-macOS-Intel
+            experimental: true
     steps:
       - name: Baixar o código
         uses: actions/checkout@v7
@@ -173,7 +187,7 @@ jobs:
           hash=$(shasum -a 256 "$file" | cut -d' ' -f1)
           echo "SHA256: $hash"
           {
-            echo "## macOS Apple Silicon (experimental)"
+            echo "## ${{ matrix.name }}"
             echo
             echo "| Item | Valor |"
             echo "| --- | --- |"
@@ -185,7 +199,7 @@ jobs:
       - name: Guardar o instalador
         uses: actions/upload-artifact@v7
         with:
-          name: MUD4all-macOS
+          name: ${{ matrix.artifact }}
           path: dist/*.dmg
           if-no-files-found: error
 

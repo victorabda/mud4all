@@ -12,8 +12,9 @@ Windows, no macOS e no Linux.
 - Instalador para Windows 10 e 11, em português, espanhol e inglês. Não precisa de Python nem de senha de
   administrador. Como ainda não tem assinatura digital, o Windows mostra um aviso ao abrir: **Mais informações >
   Executar assim mesmo**.
-- Instaladores experimentais para Windows 7 e 8, Windows de 32 bits, macOS com Apple Silicon (`.dmg`) e Debian
-  e Ubuntu (`.deb`).
+- Instalador para macOS com Apple Silicon (`.dmg`).
+- Instaladores experimentais para Windows 7 e 8, Windows de 32 bits, macOS com Intel (`.dmg`) e Debian e Ubuntu
+  (`.deb`).
 - O desinstalador do Windows pergunta se apaga também os mundos, scripts e logs. A resposta padrão é Não.
 - Em qualquer sistema, o programa também roda a partir do código-fonte.
 

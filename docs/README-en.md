@@ -1,4 +1,4 @@
-<p align="center"><img src="../mud4all/assets/icon.png" alt="MUD4all icon" width="128"></p>
+<p align="center"><img src="../media/social-preview.png" alt="MUD4all, MUD client. Accessible with a screen reader. Windows, macOS and Linux." width="720"></p>
 
 # MUD4all
 
@@ -55,19 +55,21 @@ in MUD4all's world list, or connect to `play.brmud.com.br`, port `4000`.
 
 ## Installation
 
-The easiest way is to use an **installer**. You can also run MUD4all from the source code.
+Download the **installer** for your system.
 
-| Your system | With an installer | From source |
-| --- | --- | --- |
-| Windows 10 or 11 (64-bit) | [Installer](#windows-with-the-installer) (recommended) | [Windows](#windows-from-source) |
-| Windows 7 or 8, or 32-bit Windows | [Experimental installer](#windows-7-8-and-32-bit-with-the-installer) | [Windows 7](#windows-7) |
-| macOS on Apple Silicon (M1 or newer) | [Experimental installer](#macos-with-the-installer) | [macOS](#macos) |
-| macOS on an Intel processor | | [macOS](#macos) |
-| Debian 12, Ubuntu 24.04 or newer | [Experimental package](#linux-with-the-deb-package) | [Linux](#linux) |
-| Other Linux distributions | | [Linux](#linux) |
+| Your system | Installer |
+| --- | --- |
+| Windows 10 or 11 (64-bit) | [Windows](#windows-with-the-installer) (recommended) |
+| Windows 7 or 8, or 32-bit Windows | [Older Windows](#windows-7-8-and-32-bit-with-the-installer) (experimental) |
+| macOS on Apple Silicon (M1 or newer) | [macOS](#macos-with-the-installer) |
+| macOS on an Intel processor | [macOS](#macos-with-the-installer) (experimental) |
+| Debian 12, Ubuntu 24.04 or newer | [deb package](#linux-with-the-deb-package) (experimental) |
 
-"Experimental" means the installer is new and has had little testing. If something fails, use the source code and
+"Experimental" means the installer is new and has had little testing. If something fails,
 [tell us what happened](https://github.com/victorabda/mud4all/issues).
+
+On other Linux distributions, or to run the code, see how to
+[install from source](README-devs-en.md#installing-from-source).
 
 ### Windows with the installer
 
@@ -104,9 +106,10 @@ KB2533623 and KB2999226 first. If you use NVDA on Windows 7, you need a version 
 
 ### macOS with the installer
 
-Experimental. For Macs with Apple Silicon (M1 or newer).
+There is one file for each processor; the Intel one is experimental. To find yours, open the Apple menu > **About This Mac**:
+an Apple chip (M1 or newer) means Apple Silicon; an Intel processor means Intel.
 
-1. On the [latest release page](https://github.com/victorabda/mud4all/releases/latest), under **Assets**, download the file ending in `-macOS-AppleSilicon.dmg`.
+1. On the [latest release page](https://github.com/victorabda/mud4all/releases/latest), under **Assets**, download the file ending in `-macOS-AppleSilicon.dmg` or `-macOS-Intel.dmg`.
 2. Open the file and drag MUD4all to the **Applications** folder.
 3. Open MUD4all. macOS will say it could not verify the program, because it is not signed by Apple. Close the
    warning.
@@ -114,6 +117,9 @@ Experimental. For Macs with Apple Silicon (M1 or newer).
    You only need to do this the first time.
 5. To speak through VoiceOver, open VoiceOver Utility, go to General and check "Allow VoiceOver to be controlled
    with AppleScript". If macOS asks whether MUD4all may control VoiceOver, allow it.
+
+To use the dialogs with the keyboard alone, without VoiceOver, turn on "Keyboard navigation" in System Settings >
+Keyboard.
 
 **Updating:** download the new `.dmg` and drag it over the old one. **Uninstalling:** move MUD4all to the Trash.
 
@@ -137,237 +143,16 @@ sudo apt install ./mud4all_*_amd64.deb
 sudo apt remove mud4all
 ```
 
-### Installing from source
-
-For macOS, Linux, or if you prefer to run the code on Windows. There is nothing to compile: you install Python,
-download the program and run a few commands. You need internet access during installation. Type one command at a
-time, press Enter and wait for it to finish.
-
-### Windows from source
-
-Recommended: Windows 10 or 11.
-
-**1. Install Python and Git.** Open the Start menu, type `PowerShell`, press Enter and run:
-
-```powershell
-winget install Python.Python.3.13
-```
-
-```powershell
-winget install Git.Git
-```
-
-If your computer does not have `winget`, download the installers from
-[python.org](https://www.python.org/downloads/windows/) (check "Add python.exe to PATH") and from
-[git-scm.com](https://git-scm.com/downloads/win).
-
-**2. Close PowerShell and open it again**, so it can find the installed programs.
-
-**3. Download MUD4all and install it:**
-
-```powershell
-git clone https://github.com/victorabda/mud4all.git
-```
-
-```powershell
-cd mud4all
-```
-
-```powershell
-py -3.13 -m venv .venv
-```
-
-```powershell
-.venv\Scripts\python -m pip install -e .
-```
-
-**4. Open the program:**
-
-```powershell
-.venv\Scripts\python -m mud4all
-```
-
-From then on, open PowerShell and run:
-
-```powershell
-cd mud4all
-```
-
-```powershell
-.venv\Scripts\python -m mud4all
-```
-
-About screen readers:
-
-- NVDA, JAWS and SAPI 5 voices work out of the box. For NVDA, accessible_output3 already includes the control
-  library.
-- Narrator has no integration: it reads the menus and fields, and the MUD text is spoken by the SAPI 5 voice.
-- Dolphin (SuperNova) and System Access only work with 32-bit Python.
-- On computers with an ARM processor, use x64 Python: there is no NVDA library for ARM.
-
-### Windows 7
-
-It works experimentally, with no guarantee: it has not been tested yet, and neither Windows 7 nor Python 3.8
-receive security fixes anymore. On Windows 8.1, use Python 3.12 or older.
-
-1. Install Windows update KB2533623.
-2. Install [Python 3.8.10](https://www.python.org/downloads/release/python-3810/), checking
-   "Add Python 3.8 to PATH". `winget` does not exist on Windows 7.
-3. [Download the code as a ZIP](#without-git) and extract it.
-4. Open the Command Prompt, go into the extracted folder with `cd` and follow steps 3 and 4 of
-   [Windows from source](#windows-from-source), starting where the `.venv` is created, using `py -3.8` instead of
-   `py -3.13`. Before installing, update `pip` with `.venv\Scripts\python -m pip install --upgrade pip`. It picks
-   wxPython 4.2.2 by itself.
-
-If you use NVDA, you need a version older than 2024.1.
-
-### macOS
-
-**1. Install Python.** Download the Python 3.13 installer from
-[python.org](https://www.python.org/downloads/macos/), open the file and follow the steps.
-
-**2. Install Git.** Open Terminal (Cmd+Space, type `Terminal` and press Enter) and run:
-
-```bash
-xcode-select --install
-```
-
-Confirm in the window that appears. If it says the tools are already installed, carry on.
-
-**3. Download MUD4all and install it:**
-
-```bash
-git clone https://github.com/victorabda/mud4all.git
-```
-
-```bash
-cd mud4all
-```
-
-```bash
-python3.13 -m venv .venv
-```
-
-```bash
-.venv/bin/python -m pip install -e .
-```
-
-**4. Open the program:**
-
-```bash
-.venv/bin/python -m mud4all
-```
-
-From then on, open Terminal and run:
-
-```bash
-cd mud4all
-```
-
-```bash
-.venv/bin/python -m mud4all
-```
-
-About speech and the keyboard:
-
-- To speak through VoiceOver, open VoiceOver Utility, go to General and check "Allow VoiceOver to be controlled
-  with AppleScript". With VoiceOver off, MUD4all uses the system voice.
-- To use dialogs with the keyboard only, without VoiceOver, turn on "Keyboard navigation" in System Settings >
-  Keyboard.
-
-### Linux
-
-Speech uses speech-dispatcher, the same one Orca uses. Its module (`speechd`) and wxPython come from your
-system's packages, so the `.venv` must be created with `--system-site-packages`; without it, the program opens
-with no speech.
-
-**1. Install the system packages** for your distribution.
-
-Debian 12 or newer, Ubuntu 24.04 or newer:
-
-```bash
-sudo apt install git speech-dispatcher python3-speechd python3-wxgtk4.0 python3-venv
-```
-
-Fedora:
-
-```bash
-sudo dnf install git speech-dispatcher python3-speechd python3-wxpython4
-```
-
-Arch:
-
-```bash
-sudo pacman -S git speech-dispatcher python-wxpython
-```
-
-On older versions (such as Ubuntu 22.04), the system wxPython is too old. Install a ready-made package from
-[extras.wxpython.org](https://extras.wxpython.org/wxPython4/extras/linux/) after creating the `.venv`; without
-it, `pip` tries to compile wxPython, which takes a very long time.
-
-**2. Download MUD4all and install it:**
-
-```bash
-git clone https://github.com/victorabda/mud4all.git
-```
-
-```bash
-cd mud4all
-```
-
-```bash
-python3 -m venv --system-site-packages .venv
-```
-
-```bash
-.venv/bin/python -m pip install -e .
-```
-
-**3. Open the program:**
-
-```bash
-.venv/bin/python -m mud4all
-```
-
-From then on, just go into the folder with `cd mud4all` and repeat that last command.
-
-### Without Git
-
-On the [project page](https://github.com/victorabda/mud4all), open the **Code** button and choose
-**Download ZIP**. Extract the file, go into the `mud4all-main` folder in the terminal with `cd` and follow the
-steps for your system, starting where the `.venv` is created.
-
-### Updating a source install
-
-Inside the MUD4all folder, download the new version:
-
-```bash
-git pull
-```
-
-Then repeat the command ending in `-m pip install -e .` for your system. If you downloaded the ZIP, download it
-again and install in the new folder. Your worlds and settings are kept, because
-[they live in another folder](#where-your-files-are).
-
-### Uninstalling a source install
-
-Delete the MUD4all folder. To also delete worlds, passwords, settings and logs, delete
-[your files folder](#where-your-files-are).
-
 ### If something goes wrong
 
 | What happens | What to do |
 | --- | --- |
 | Windows blocks the installer | Choose **More info** and then **Run anyway**. |
-| `python`, `py` or `git` "is not recognized" or "command not found" | Close the terminal and open it again. If it persists, reinstall the missing program. |
-| `pip` takes very long at "Building wheel for wxPython" | Press Ctrl+C. On Windows and macOS, use Python 3.13. On Linux, install wxPython from step 1 and create the `.venv` again. |
-| "Não foi possível abrir a janela" (could not open the window) | wxPython was not installed. Repeat the installation, or use [terminal mode](#terminal-mode). |
-| The program opens but does not speak on Linux | Delete the `.venv` folder and create it again with `--system-site-packages`. |
-| The program does not speak through VoiceOver | Check the AppleScript option, in the [macOS](#macos) section. |
+| The program does not speak through VoiceOver | Check the AppleScript option, in the [macOS](#macos-with-the-installer) section. |
 
 ## Getting started
 
-1. Open the program: from the Start menu if you used the installer, or as shown in the source installation.
+1. Open the program: from the Start menu if you used the installer, or as shown in the [source installation](README-devs-en.md#installing-from-source).
 2. Open **Connection > Worlds** (Ctrl+Shift+C; on a Mac, Cmd+Shift+C).
 3. The list already has TormentaMUD, a Brazilian MUD. Choose it and press **Connect**, or create a world of your own.
 4. Type commands on the bottom line and press Enter. Use Tab to move to the game text and back.

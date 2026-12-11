@@ -11,6 +11,7 @@ portugués; los identificadores, en inglés.
 
 ## Índice
 
+- [Instalar desde el código fuente](#instalar-desde-el-código-fuente)
 - [Ejecutar desde el código](#ejecutar-desde-el-código)
 - [Características técnicas](#características-técnicas)
 - [Preparar su servidor de MUD para MUD4all](#preparar-su-servidor-de-mud-para-mud4all)
@@ -22,9 +23,235 @@ portugués; los identificadores, en inglés.
 - [Hoja de ruta](#hoja-de-ruta)
 - [Cómo contribuir](#cómo-contribuir)
 
+## Instalar desde el código fuente
+
+Para macOS, Linux, o para quien prefiera ejecutar el código en Windows. No hay que compilar nada: instala Python,
+descarga el programa y ejecuta algunos comandos. Necesita internet durante la instalación. Escriba un comando
+cada vez, pulse Enter y espere a que termine.
+
+### Windows desde el código fuente
+
+Recomendado: Windows 10 u 11.
+
+**1. Instale Python y Git.** Abra el menú Inicio, escriba `PowerShell`, pulse Enter y ejecute:
+
+```powershell
+winget install Python.Python.3.13
+```
+
+```powershell
+winget install Git.Git
+```
+
+Si su equipo no tiene `winget`, descargue los instaladores en
+[python.org](https://www.python.org/downloads/windows/) (marque "Add python.exe to PATH") y en
+[git-scm.com](https://git-scm.com/downloads/win).
+
+**2. Cierre PowerShell y ábralo de nuevo**, para que encuentre los programas instalados.
+
+**3. Descargue MUD4all e instálelo:**
+
+```powershell
+git clone https://github.com/victorabda/mud4all.git
+```
+
+```powershell
+cd mud4all
+```
+
+```powershell
+py -3.13 -m venv .venv
+```
+
+```powershell
+.venv\Scripts\python -m pip install -e .
+```
+
+**4. Abra el programa:**
+
+```powershell
+.venv\Scripts\python -m mud4all
+```
+
+Las próximas veces, abra PowerShell y ejecute:
+
+```powershell
+cd mud4all
+```
+
+```powershell
+.venv\Scripts\python -m mud4all
+```
+
+Sobre los lectores de pantalla:
+
+- NVDA, JAWS y las voces SAPI 5 funcionan directamente. Para NVDA, accessible_output3 ya trae la biblioteca de
+  control.
+- El Narrador no tiene integración: lee los menús y campos, y el texto del MUD sale por la voz SAPI 5.
+- Dolphin (SuperNova) y System Access solo funcionan con Python de 32 bits.
+- En equipos con procesador ARM, use Python x64: no hay biblioteca de NVDA para ARM.
+
+### Windows 7
+
+Funciona de forma experimental, sin garantía: todavía no se ha probado, y ni Windows 7 ni Python 3.8 reciben ya
+correcciones de seguridad. En Windows 8.1, use Python 3.12 o anterior.
+
+1. Instale la actualización KB2533623 de Windows.
+2. Instale [Python 3.8.10](https://www.python.org/downloads/release/python-3810/), marcando
+   "Add Python 3.8 to PATH". `winget` no existe en Windows 7.
+3. [Descargue el código en ZIP](#sin-git) y descomprímalo.
+4. Abra el Símbolo del sistema, entre en la carpeta descomprimida con `cd` y siga los pasos 3 y 4 de
+   [Windows desde el código fuente](#windows-desde-el-código-fuente), a partir de la creación del `.venv`, usando
+   `py -3.8` en lugar de `py -3.13`. Antes de instalar, actualice `pip` con
+   `.venv\Scripts\python -m pip install --upgrade pip`. Él elige solo wxPython 4.2.2.
+
+Quien use NVDA necesita una versión anterior a la 2024.1.
+
+### macOS
+
+**1. Instale Python.** Descargue el instalador de Python 3.13 en
+[python.org](https://www.python.org/downloads/macos/), abra el archivo y siga los pasos.
+
+**2. Instale Git.** Abra Terminal (Cmd+Espacio, escriba `Terminal` y pulse Enter) y ejecute:
+
+```bash
+xcode-select --install
+```
+
+Confirme en la ventana que aparece. Si avisa de que las herramientas ya están instaladas, siga adelante.
+
+**3. Descargue MUD4all e instálelo:**
+
+```bash
+git clone https://github.com/victorabda/mud4all.git
+```
+
+```bash
+cd mud4all
+```
+
+```bash
+python3.13 -m venv .venv
+```
+
+```bash
+.venv/bin/python -m pip install -e .
+```
+
+**4. Abra el programa:**
+
+```bash
+.venv/bin/python -m mud4all
+```
+
+Las próximas veces, abra Terminal y ejecute:
+
+```bash
+cd mud4all
+```
+
+```bash
+.venv/bin/python -m mud4all
+```
+
+Sobre la voz y el teclado:
+
+- Para hablar con VoiceOver, abra la Utilidad VoiceOver, vaya a General y marque "Permitir que VoiceOver se
+  controle con AppleScript". Con VoiceOver apagado, MUD4all usa la voz del sistema.
+- Para usar los diálogos solo con el teclado, sin VoiceOver, active "Navegación con teclado" en Ajustes del
+  Sistema > Teclado.
+
+### Linux
+
+La voz usa speech-dispatcher, el mismo de Orca. Su módulo (`speechd`) y wxPython vienen de los paquetes del
+sistema, así que el `.venv` tiene que crearse con `--system-site-packages`; sin eso, el programa se abre sin voz.
+
+**1. Instale los paquetes del sistema**, según su distribución.
+
+Debian 12 o más nuevo, Ubuntu 24.04 o más nuevo:
+
+```bash
+sudo apt install git speech-dispatcher python3-speechd python3-wxgtk4.0 python3-venv
+```
+
+Fedora:
+
+```bash
+sudo dnf install git speech-dispatcher python3-speechd python3-wxpython4
+```
+
+Arch:
+
+```bash
+sudo pacman -S git speech-dispatcher python-wxpython
+```
+
+En versiones más antiguas (como Ubuntu 22.04), el wxPython del sistema es demasiado viejo. Instale un paquete
+listo de [extras.wxpython.org](https://extras.wxpython.org/wxPython4/extras/linux/) después de crear el `.venv`;
+sin él, `pip` intenta compilar wxPython, lo que tarda mucho.
+
+**2. Descargue MUD4all e instálelo:**
+
+```bash
+git clone https://github.com/victorabda/mud4all.git
+```
+
+```bash
+cd mud4all
+```
+
+```bash
+python3 -m venv --system-site-packages .venv
+```
+
+```bash
+.venv/bin/python -m pip install -e .
+```
+
+**3. Abra el programa:**
+
+```bash
+.venv/bin/python -m mud4all
+```
+
+Las próximas veces, basta entrar en la carpeta con `cd mud4all` y repetir ese último comando.
+
+### Sin Git
+
+En la [página del proyecto](https://github.com/victorabda/mud4all), abra el botón **Code** y elija
+**Download ZIP**. Descomprima el archivo, entre en la carpeta `mud4all-main` desde la terminal con `cd` y siga
+los pasos de su sistema a partir de la creación del `.venv`.
+
+### Actualizar si instaló desde el código
+
+Dentro de la carpeta de MUD4all, descargue la versión nueva:
+
+```bash
+git pull
+```
+
+Después repita el comando que termina en `-m pip install -e .`, de su sistema. Si descargó el ZIP, descárguelo
+otra vez e instale en la carpeta nueva. Sus mundos y ajustes se conservan, porque
+[están en otra carpeta](README-es.md#dónde-están-sus-archivos).
+
+### Desinstalar si instaló desde el código
+
+Borre la carpeta de MUD4all. Para borrar también mundos, contraseñas, ajustes y registros, borre la
+[carpeta de sus archivos](README-es.md#dónde-están-sus-archivos).
+
+### Si algo sale mal
+
+| Qué pasa | Qué hacer |
+| --- | --- |
+| `python`, `py` o `git` "no se reconoce" o "command not found" | Cierre la terminal y ábrala de nuevo. Si sigue, reinstale el programa que falta. |
+| `pip` tarda mucho en "Building wheel for wxPython" | Pulse Ctrl+C. En Windows y macOS, use Python 3.13. En Linux, instale el wxPython del paso 1 y cree el `.venv` de nuevo. |
+| "Não foi possível abrir a janela" (no se pudo abrir la ventana) | wxPython no se instaló. Repita la instalación, o use el [modo terminal](#modo-terminal). |
+| El programa se abre, pero no habla en Linux | Borre la carpeta `.venv` y créela de nuevo con `--system-site-packages`. |
+| El programa no habla con VoiceOver | Marque la opción de AppleScript, en la sección [macOS](#macos). |
+
 ## Ejecutar desde el código
 
-Siga la [instalación](README-es.md#instalación) de su sistema y añada las dependencias de desarrollo.
+Siga la [instalación](#instalar-desde-el-código-fuente) de su sistema y añada las dependencias de desarrollo.
 En Windows, cambie `.venv/bin/python` por `.venv\Scripts\python`.
 
 ```bash
@@ -313,11 +540,12 @@ Releases con todos.
 | Windows 10 y 11 | `MUD4all-Setup-<versión>.exe` | PyInstaller 6 e Inno Setup, Python 3.13 | Probado |
 | Windows 7 y 8 | `...-Windows7-8.exe` | PyInstaller 5, Python 3.8 | Experimental |
 | Windows de 32 bits | `...-Windows-32bits.exe` | PyInstaller 5, Python 3.8 de 32 bits | Experimental |
-| macOS Apple Silicon | `MUD4all-<versión>-macOS-AppleSilicon.dmg` | PyInstaller 6, firma local | Experimental |
+| macOS Apple Silicon | `MUD4all-<versión>-macOS-AppleSilicon.dmg` | PyInstaller 6, firma local | Probado |
+| macOS Intel | `MUD4all-<versión>-macOS-Intel.dmg` | PyInstaller 6, firma local | Experimental |
 | Debian 12, Ubuntu 24.04+ | `mud4all_<versión>_amd64.deb` | El código más las bibliotecas que la distribución no tiene | Experimental |
 
 Si uno experimental falla, los demás se publican igual. Cada uno tiene que generarse en su propio sistema, en la
-carpeta del proyecto, con este ya [instalado](README-es.md#instalación).
+carpeta del proyecto, con este ya [instalado](#instalar-desde-el-código-fuente).
 
 **Windows** (necesita Inno Setup):
 
@@ -376,8 +604,8 @@ Antes de publicar, instale y compruebe:
 - [x] Sonidos por MSP y GMCP, música, repetición, paquetes y descarga
 - [x] Registros por mundo, con rotación
 - [x] Speedwalk y completar palabras
-- [x] Instalador para Windows 10 y 11
-- [x] Instaladores experimentales para Windows 7, 8 y 32 bits, macOS y Linux
+- [x] Instalador para Windows 10 y 11 y para macOS con Apple Silicon
+- [x] Instaladores experimentales para Windows 7, 8 y 32 bits, macOS con Intel y Linux
 - [ ] Probar los experimentales en máquinas reales
 
 ## Cómo contribuir
