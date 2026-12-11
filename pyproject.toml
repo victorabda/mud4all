@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mud4all"
+dynamic = ["version"]  # vem de mud4all/__init__.py
+description = "Cliente de MUD multiplataforma e acessível para leitores de tela"
+readme = "README.md"
+requires-python = ">=3.8"  # 3.8 é o último que roda no Windows 7
+license = { text = "GPL-3.0-or-later" }
+dependencies = [
+    "wxPython>=4.2; python_version >= '3.9'",
+    # 4.2.2 é a última versão com pacote pronto para Python 3.8
+    "wxPython>=4.2,<=4.2.2; python_version < '3.9'",
+    "accessible_output3>=0.1.2",
+    # Sons dos triggers
+    "miniaudio>=1.61; python_version >= '3.9'",
+    # 1.61 é a última versão com pacote pronto para Python 3.8
+    "miniaudio==1.61; python_version < '3.9'",
+    # VoiceOver e voz do sistema no macOS
+    "pyobjc-framework-Cocoa; sys_platform == 'darwin'",
+    "appscript; sys_platform == 'darwin'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+# Gerar o instalador (ver docs/README-devs.md)
+build = [
+    "pyinstaller>=6; python_version >= '3.9'",
+    # Instalador para Windows 7 e 8 (Python 3.8): o PyInstaller 6 não é voltado ao Windows 7
+    "pyinstaller>=5.13,<6; python_version < '3.9'",
+]
+
+[project.scripts]
+mud4all = "mud4all.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "mud4all.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["mud4all*"]
+
+[tool.setuptools.package-data]
+mud4all = ["assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

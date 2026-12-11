@@ -1,0 +1,296 @@
+name: Instaladores
+
+# Roda à mão (aba Actions > Instaladores > Run workflow) ou ao enviar uma tag como v0.1.0.
+#
+#   Windows 10 e 11     -> MUD4all-Setup-<versão>.exe                  (Python 3.13)
+#   Windows 7 e 8       -> MUD4all-Setup-<versão>-Windows7-8.exe       (Python 3.8, experimental)
+#   Windows 32 bits     -> MUD4all-Setup-<versão>-Windows-32bits.exe   (Python 3.8 x86, experimental)
+#   macOS Apple Silicon -> MUD4all-<versão>-macOS-AppleSilicon.dmg     (experimental)
+#   Debian e Ubuntu     -> mud4all_<versão>_amd64.deb                  (experimental)
+#
+# Se um experimental falhar, os outros são publicados do mesmo jeito.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"  # acentos corretos nas mensagens
+
+jobs:
+  windows:
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows 10 e 11
+            python: "3.13"
+            arch: x64
+            option: ""
+            nvda: nvdaControllerClient64.dll
+            artifact: MUD4all-Windows-10-11
+            experimental: false
+          - name: Windows 7 e 8 (experimental)
+            python: "3.8.10"  # o último Python que roda no Windows 7
+            arch: x64
+            option: "--legacy"
+            nvda: nvdaControllerClient64.dll
+            artifact: MUD4all-Windows-7-8
+            experimental: true
+          - name: Windows 32 bits (experimental)
+            python: "3.8.10"
+            arch: x86
+            option: "--legacy"
+            nvda: nvdaControllerClient32.dll
+            artifact: MUD4all-Windows-32bits
+            experimental: true
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o Python ${{ matrix.python }} (${{ matrix.arch }})
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ matrix.arch }}
+
+      - name: Mostrar o ambiente
+        run: |
+          Write-Host "Máquina de build: $((Get-CimInstance Win32_OperatingSystem).Caption)"
+          Write-Host "Referência: $env:GITHUB_REF_NAME ($env:GITHUB_SHA)"
+          python -c "import struct, sys; print('Python', sys.version); print('Bits', struct.calcsize('P') * 8)"
+
+      - name: Instalar o MUD4all e as dependências
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,build]"
+
+      - name: Listar os pacotes instalados
+        run: python -m pip list
+
+      - name: Rodar os testes
+        run: python -m pytest -v -ra --durations=10
+
+      - name: Instalar o Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Gerar o programa e o instalador
+        run: python packaging/build_windows.py ${{ matrix.option }}
+
+      - name: Conferir o resultado
+        run: |
+          # Sem esta DLL o programa abre, mas não fala com o NVDA.
+          $nvda = Get-ChildItem dist/MUD4all -Recurse -Filter ${{ matrix.nvda }}
+          if (-not $nvda) { Write-Error "A biblioteca do NVDA não entrou no programa."; exit 1 }
+          Write-Host "Biblioteca do NVDA: $($nvda[0].FullName)"
+
+          $files = (Get-ChildItem dist/MUD4all -Recurse -File | Measure-Object -Property Length -Sum)
+          Write-Host "Programa: $($files.Count) arquivos, $([math]::Round($files.Sum / 1MB, 1)) MB"
+
+          $setup = Get-Item dist/MUD4all-Setup-*.exe
+          $size = [math]::Round($setup.Length / 1MB, 1)
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash
+          Write-Host "Instalador: $($setup.Name), $size MB"
+          Write-Host "SHA256: $hash"
+
+          # Aparece na página da execução, sem precisar abrir os passos.
+          Add-Content $env:GITHUB_STEP_SUMMARY @"
+          ## ${{ matrix.name }}
+
+          | Item | Valor |
+          | --- | --- |
+          | Instalador | $($setup.Name) |
+          | Tamanho | $size MB |
+          | Python | ${{ matrix.python }} (${{ matrix.arch }}) |
+          | SHA256 | $hash |
+          "@
+
+      - name: Guardar o instalador
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/MUD4all-Setup-*.exe
+          if-no-files-found: error
+
+  macos:
+    name: macOS Apple Silicon (experimental)
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Mostrar o ambiente
+        run: |
+          sw_vers
+          uname -m
+          python --version
+
+      - name: Instalar o MUD4all e as dependências
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,build]"
+
+      - name: Listar os pacotes instalados
+        run: python -m pip list
+
+      - name: Rodar os testes
+        run: python -m pytest -v -ra --durations=10
+
+      - name: Gerar o programa e o .dmg
+        run: python packaging/build_macos.py
+
+      - name: Conferir se o programa abre
+        run: |
+          dist/MUD4all.app/Contents/MacOS/MUD4all > abertura.log 2>&1 &
+          pid=$!
+          sleep 20
+          if kill -0 $pid 2>/dev/null; then
+            echo "O programa abriu e continuou rodando."
+            kill $pid
+          else
+            echo "O programa fechou sozinho:"
+            cat abertura.log
+            exit 1
+          fi
+
+      - name: Mostrar o resultado
+        run: |
+          file=$(ls dist/*.dmg)
+          ls -lh "$file"
+          hash=$(shasum -a 256 "$file" | cut -d' ' -f1)
+          echo "SHA256: $hash"
+          {
+            echo "## macOS Apple Silicon (experimental)"
+            echo
+            echo "| Item | Valor |"
+            echo "| --- | --- |"
+            echo "| Instalador | $(basename "$file") |"
+            echo "| Tamanho | $(du -h "$file" | cut -f1) |"
+            echo "| SHA256 | $hash |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar o instalador
+        uses: actions/upload-artifact@v7
+        with:
+          name: MUD4all-macOS
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  linux:
+    name: Debian e Ubuntu (experimental)
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Instalar o que os testes usam
+        run: python -m pip install pytest miniaudio
+
+      - name: Rodar os testes
+        run: python -m pytest -v -ra --durations=10
+
+      - name: Gerar o pacote .deb
+        run: python packaging/build_deb.py
+
+      - name: Mostrar o conteúdo do pacote
+        run: |
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb | head -60
+
+      - name: Instalar o pacote nesta máquina
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ./dist/*.deb xvfb
+
+      - name: Conferir as bibliotecas
+        run: |
+          mud4all --help
+          cd /tmp
+          PYTHONPATH=/usr/lib/mud4all:/usr/lib/mud4all/vendor/common:/usr/lib/mud4all/vendor/py312 /usr/bin/python3 -c "import wx, speechd, miniaudio, accessible_output3, mud4all.app; print('wxPython', wx.version())"
+
+      - name: Conferir se a janela abre
+        run: |
+          # O timeout encerra o programa depois de 20 segundos: o código 124 quer dizer que ele ficou aberto.
+          set +e
+          XDG_CONFIG_HOME=$(mktemp -d) timeout 20 xvfb-run -a mud4all > abertura.log 2>&1
+          code=$?
+          cat abertura.log
+          if [ $code -ne 124 ]; then echo "O programa fechou sozinho (código $code)."; exit 1; fi
+          echo "A janela abriu e continuou rodando."
+
+      - name: Mostrar o resultado
+        run: |
+          file=$(ls dist/*.deb)
+          ls -lh "$file"
+          hash=$(sha256sum "$file" | cut -d' ' -f1)
+          echo "SHA256: $hash"
+          {
+            echo "## Debian e Ubuntu (experimental)"
+            echo
+            echo "| Item | Valor |"
+            echo "| --- | --- |"
+            echo "| Pacote | $(basename "$file") |"
+            echo "| Tamanho | $(du -h "$file" | cut -f1) |"
+            echo "| SHA256 | $hash |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar o pacote
+        uses: actions/upload-artifact@v7
+        with:
+          name: MUD4all-Linux
+          path: dist/*.deb
+          if-no-files-found: error
+
+  release:
+    name: Rascunho em Releases
+    needs: [windows, macos, linux]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Baixar os instaladores gerados
+        uses: actions/download-artifact@v8
+        with:
+          pattern: MUD4all-*
+          path: instaladores
+          merge-multiple: true
+
+      - name: Listar os instaladores
+        run: ls -l instaladores
+
+      # Se a versão já existe (a execução foi repetida), só troca os instaladores.
+      - name: Enviar para a versão ${{ github.ref_name }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "A versão $GITHUB_REF_NAME já existe: trocando os instaladores."
+            gh release upload "$GITHUB_REF_NAME" instaladores/* --clobber
+          else
+            echo "Criando o rascunho da versão $GITHUB_REF_NAME."
+            gh release create "$GITHUB_REF_NAME" instaladores/* --draft --generate-notes
+          fi
+          gh release view "$GITHUB_REF_NAME" --json url,isDraft,assets \
+            --jq '"Endereço: \(.url)\nRascunho: \(.isDraft)\nArquivos: \([.assets[].name] | join(", "))"'

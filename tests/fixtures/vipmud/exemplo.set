@@ -1,0 +1,15 @@
+; Arquivo de teste escrito para o MUD4all, com a sintaxe dos scripts do VipMud.
+#gvar contador 0 // comentário no fim da linha
+#dir n s// colado
+#var lista {a|b}
+
+#GAlias liga {
+    #if {@ligado=1} {#var ligado 0;#say {desligado}}
+        {#var ligado 1;#say {ligado}}} {}
+#ke f5 {#say @{contador}}
+#trig {<ganho>Você ganhou &{xp} pontos.} {#math contador {@contador + 1}} {xp|grupo} AnyCase
+#trigger {* chega do *.} {olhar %1;#say {#1 veio do %2}}
+#5 {#say %i}
+@contador = 3
+>diga cru; sem separar @nada
+#alias cofre {#if {%0=*"*[[]x#]*"} {#abort 1}; guardar %0}

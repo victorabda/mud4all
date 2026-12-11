@@ -1,0 +1,50 @@
+name: Documentação
+
+# Gera a documentação do código com o pdoc e publica no GitHub Pages:
+# https://victorabda.github.io/mud4all/
+# No repositório, em Settings > Pages, o Source precisa ser "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths: ["mud4all/**", "docs/**", ".github/workflows/docs.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"  # acentos corretos nas mensagens
+
+jobs:
+  gerar:
+    name: Gerar o site
+    runs-on: windows-latest  # no Windows o wxPython instala pronto
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # -e: a página inicial inclui o arquivo docs/inicio.md, que fica fora do pacote.
+      - run: pip install -e . pdoc
+      # Ficam de fora as traduções e os textos da ajuda, que só encheriam o site.
+      - run: pdoc -o site mud4all "!mud4all.i18n" "!mud4all.help.(pt|es|en)"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    name: Publicar
+    needs: gerar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
