@@ -22,7 +22,7 @@ import logging
 import time
 
 from .i18n import _
-from .voices import Voice, VoiceAdapter, adapter_for, pick_default
+from .voices import SPEECHD_PREFIX, Voice, VoiceAdapter, adapter_for, pick_default
 
 log = logging.getLogger(__name__)
 
@@ -72,6 +72,10 @@ def speech_seconds(text: str, speed: float = 1.0) -> float:
 
 # Motores que podem ter várias instâncias falando juntas.
 _MULTI_INSTANCE = {"MacSpeech", "sapi5", "Linux Speech Dispatcher"}
+
+
+def _multi_instance(name: str) -> bool:
+    return name in _MULTI_INSTANCE or name.startswith(SPEECHD_PREFIX)
 
 
 def use_global_engines(settings: dict, general: dict) -> None:
@@ -132,7 +136,7 @@ class Channel:
         if shared is None:
             return None
         name = getattr(shared, "name", "")
-        if self.kind == "incoming" or name not in _MULTI_INSTANCE:
+        if self.kind == "incoming" or not _multi_instance(name):
             return shared
         if self._out_key != name:
             try:
@@ -414,7 +418,7 @@ class Speech:
     def entered(self) -> None:
         """A linha de comando foi enviada (Enter): a fala do MUD espera o eco do leitor de tela."""
         out = self._channels["incoming"].output()
-        if out is not None and getattr(out, "name", "") not in _MULTI_INSTANCE:
+        if out is not None and not _multi_instance(getattr(out, "name", "")):
             self._hold_until = self.now() + ENTER_HOLD
 
     def holding(self, kind: str) -> bool:
@@ -585,6 +589,41 @@ def _fix_voiceover(out) -> None:
     out.is_active = lambda: _voiceover_pid() is not None
 
 
+def _speechd_modules(out) -> list:
+    """Uma saída para cada sintetizador do speech-dispatcher (eSpeak NG, RHVoice, Piper...).
+
+    O accessible_output3 só usa o sintetizador padrão do sistema, e as vozes dos outros não
+    apareciam. Devolve lista vazia se `out` não for o speech-dispatcher ou se só houver um.
+    """
+    if getattr(out, "name", "") != "Linux Speech Dispatcher" or not _is_active(out):
+        return []
+    try:
+        modules = [m for m in out._client.list_output_modules() if m != "dummy"]
+    except Exception as e:
+        log.info("Sintetizadores do speech-dispatcher não listados: %s", e)
+        return []
+    if len(modules) < 2:
+        return []
+    result = []
+    for module in modules:
+        try:
+            result.append(_speechd_class(type(out), module)())
+        except Exception as e:
+            log.info("Sintetizador %s indisponível: %s", module, e)
+    return result
+
+
+def _speechd_class(base, module: str):
+    """A saída do speech-dispatcher presa a um sintetizador. Cada instância tem a sua ligação."""
+
+    def __init__(self):
+        base.__init__(self)
+        if self._client is not None:
+            self._client.set_output_module(module)
+
+    return type("SpeechdModule", (base,), {"name": SPEECHD_PREFIX + module, "__init__": __init__})
+
+
 class _Auto:
     """Como o Auto do accessible_output3, mas um motor que falha ao carregar
     (ex.: falta o pyobjc no macOS) não derruba os outros."""
@@ -599,6 +638,9 @@ class _Auto:
                 self.outputs.append(out)
             except Exception as e:
                 log.info("Motor %s indisponível: %s", getattr(cls, "name", cls), e)
+        # Depois de todos: o automático continua sendo a voz padrão do sistema.
+        for out in list(self.outputs):
+            self.outputs.extend(_speechd_modules(out))
 
     def get_first_available_output(self):
         """O primeiro motor da lista que está ativo agora, ou None."""

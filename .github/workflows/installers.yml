@@ -7,7 +7,8 @@ name: Instaladores
 #   Windows 32 bits     -> MUD4all-Setup-<versão>-Windows-32bits.exe   (Python 3.8 x86, experimental)
 #   macOS Apple Silicon -> MUD4all-<versão>-macOS-AppleSilicon.dmg
 #   macOS Intel         -> MUD4all-<versão>-macOS-Intel.dmg            (experimental)
-#   Debian e Ubuntu     -> mud4all_<versão>_amd64.deb                  (experimental)
+#   Debian e Ubuntu     -> mud4all_<versão>_amd64.deb (Intel/AMD)
+#   Debian e Ubuntu ARM -> mud4all_<versão>_arm64.deb
 #
 # Se um experimental falhar, os outros são publicados do mesmo jeito.
 on:
@@ -204,9 +205,19 @@ jobs:
           if-no-files-found: error
 
   linux:
-    name: Debian e Ubuntu (experimental)
-    runs-on: ubuntu-24.04
-    continue-on-error: true
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # O build_deb.py gera para o processador da máquina em que roda.
+        include:
+          - name: Debian e Ubuntu
+            runner: ubuntu-24.04
+            artifact: MUD4all-Linux
+          - name: Debian e Ubuntu ARM
+            runner: ubuntu-24.04-arm
+            artifact: MUD4all-Linux-ARM
     steps:
       - name: Baixar o código
         uses: actions/checkout@v7
@@ -258,7 +269,7 @@ jobs:
           hash=$(sha256sum "$file" | cut -d' ' -f1)
           echo "SHA256: $hash"
           {
-            echo "## Debian e Ubuntu (experimental)"
+            echo "## ${{ matrix.name }}"
             echo
             echo "| Item | Valor |"
             echo "| --- | --- |"
@@ -270,7 +281,7 @@ jobs:
       - name: Guardar o pacote
         uses: actions/upload-artifact@v7
         with:
-          name: MUD4all-Linux
+          name: ${{ matrix.artifact }}
           path: dist/*.deb
           if-no-files-found: error
 

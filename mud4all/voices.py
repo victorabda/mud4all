@@ -90,8 +90,18 @@ class Voice:
         return f"{self.name} ({self.lang})" if self.lang else self.name
 
 
+# No Linux, cada sintetizador do speech-dispatcher vira um motor: "speechd:rhvoice".
+SPEECHD_PREFIX = "speechd:"
+_SPEECHD_MODULES = {"espeak-ng": "eSpeak NG", "espeak": "eSpeak", "rhvoice": "RHVoice", "piper": "Piper",
+                    "festival": "Festival", "flite": "Flite", "openjtalk": "Open JTalk",
+                    "espeak-ng-mbrola": "MBROLA"}
+
+
 def engine_label(name: str) -> str:
     """O nome do motor para mostrar ao jogador."""
+    if name.startswith(SPEECHD_PREFIX):
+        module = name[len(SPEECHD_PREFIX):]
+        return _SPEECHD_MODULES.get(module, module)
     return ENGINE_LABELS.get(name, name)
 
 
@@ -305,5 +315,6 @@ _ADAPTERS = {"MacSpeech": MacAdapter, "sapi5": SapiAdapter, "Linux Speech Dispat
 
 def adapter_for(output) -> VoiceAdapter:
     """O adaptador próprio do motor, ou o básico (sem vozes) se não houver."""
-    cls = _ADAPTERS.get(getattr(output, "name", ""), VoiceAdapter)
+    name = getattr(output, "name", "")
+    cls = SpeechdAdapter if name.startswith(SPEECHD_PREFIX) else _ADAPTERS.get(name, VoiceAdapter)
     return cls(output)

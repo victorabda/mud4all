@@ -537,7 +537,7 @@ e o SHA256 de cada um. Ao enviar uma tag como `v0.1.0`, ele também cria um rasc
 | Windows 32 bits | `...-Windows-32bits.exe` | PyInstaller 5, Python 3.8 de 32 bits | Experimental |
 | macOS Apple Silicon | `MUD4all-<versão>-macOS-AppleSilicon.dmg` | PyInstaller 6, assinatura local | Testado |
 | macOS Intel | `MUD4all-<versão>-macOS-Intel.dmg` | PyInstaller 6, assinatura local | Experimental |
-| Debian 12, Ubuntu 24.04+ | `mud4all_<versão>_amd64.deb` | Código mais as bibliotecas que a distribuição não tem | Experimental |
+| Debian 12, Ubuntu 24.04+ | `mud4all_<versão>_amd64.deb` e `..._arm64.deb` | Código mais as bibliotecas que a distribuição não tem | Testado |
 
 Se um experimental falhar, os outros são publicados do mesmo jeito. Cada um precisa ser gerado no próprio sistema,
 na pasta do projeto, com ele já [instalado](#instalar-pelo-código-fonte).
@@ -600,7 +600,8 @@ Antes de publicar, instale e confira:
 - [x] Logs por mundo, com rodízio
 - [x] Speedwalk e completar palavras
 - [x] Instalador para Windows 10 e 11 e para macOS com Apple Silicon
-- [x] Instaladores experimentais para Windows 7, 8 e 32 bits, macOS com Intel e Linux
+- [x] Instalador para Linux (.deb)
+- [x] Instaladores experimentais para Windows 7, 8 e 32 bits e macOS com Intel
 - [ ] Testar os experimentais em máquinas de verdade
 
 ## Como contribuir

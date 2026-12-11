@@ -13,8 +13,8 @@ Windows, no macOS e no Linux.
   administrador. Como ainda não tem assinatura digital, o Windows mostra um aviso ao abrir: **Mais informações >
   Executar assim mesmo**.
 - Instalador para macOS com Apple Silicon (`.dmg`).
-- Instaladores experimentais para Windows 7 e 8, Windows de 32 bits, macOS com Intel (`.dmg`) e Debian e Ubuntu
-  (`.deb`).
+- Instalador para Debian e Ubuntu (`.deb`), para processadores Intel/AMD e ARM.
+- Instaladores experimentais para Windows 7 e 8, Windows de 32 bits e macOS com Intel (`.dmg`).
 - O desinstalador do Windows pergunta se apaga também os mundos, scripts e logs. A resposta padrão é Não.
 - Em qualquer sistema, o programa também roda a partir do código-fonte.
 
@@ -34,6 +34,7 @@ Windows, no macOS e no Linux.
 
 - Leitores de tela (VoiceOver, NVDA, JAWS, Orca e outros) ou voz do sistema.
 - Escolha de motor, voz e velocidade; vozes em português, espanhol e inglês.
+- No Linux, cada sintetizador do speech-dispatcher (eSpeak NG, RHVoice, Piper...) é um motor de fala.
 - Tipos de voz separados: texto do MUD, avisos e revisão da saída. O eco da digitação fica com o leitor de tela.
 - Fala própria para cada mundo, com o motor de fala valendo para o programa todo.
 - Fila de fala ajustada para o VoiceOver não cortar uma frase com a seguinte.
@@ -118,4 +119,3 @@ Windows, no macOS e no Linux.
 - Speedwalk e completar palavras.
 - Os instaladores experimentais ainda não foram testados em máquinas de verdade.
 - O Windows 7 é experimental e não foi testado.
-- O Linux foi testado só em contêiner, sem ouvir o Orca.

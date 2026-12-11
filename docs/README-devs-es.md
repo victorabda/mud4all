@@ -542,7 +542,7 @@ Releases con todos.
 | Windows de 32 bits | `...-Windows-32bits.exe` | PyInstaller 5, Python 3.8 de 32 bits | Experimental |
 | macOS Apple Silicon | `MUD4all-<versión>-macOS-AppleSilicon.dmg` | PyInstaller 6, firma local | Probado |
 | macOS Intel | `MUD4all-<versión>-macOS-Intel.dmg` | PyInstaller 6, firma local | Experimental |
-| Debian 12, Ubuntu 24.04+ | `mud4all_<versión>_amd64.deb` | El código más las bibliotecas que la distribución no tiene | Experimental |
+| Debian 12, Ubuntu 24.04+ | `mud4all_<versión>_amd64.deb` y `..._arm64.deb` | El código más las bibliotecas que la distribución no tiene | Probado |
 
 Si uno experimental falla, los demás se publican igual. Cada uno tiene que generarse en su propio sistema, en la
 carpeta del proyecto, con este ya [instalado](#instalar-desde-el-código-fuente).
@@ -605,7 +605,8 @@ Antes de publicar, instale y compruebe:
 - [x] Registros por mundo, con rotación
 - [x] Speedwalk y completar palabras
 - [x] Instalador para Windows 10 y 11 y para macOS con Apple Silicon
-- [x] Instaladores experimentales para Windows 7, 8 y 32 bits, macOS con Intel y Linux
+- [x] Instalador para Linux (.deb)
+- [x] Instaladores experimentales para Windows 7, 8 y 32 bits y macOS con Intel
 - [ ] Probar los experimentales en máquinas reales
 
 ## Cómo contribuir

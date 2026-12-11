@@ -595,3 +595,59 @@ def test_voiceover_commands_do_not_depend_on_voiceover_being_ready(monkeypatch):
     out.speak("olá")
     assert said == ["olá"]
     assert linked[0][0] == 100 and linked[0][1][0] == "tabelas"
+
+
+class FakeSpeechdClient:
+    def __init__(self):
+        self.module = "espeak-ng"
+
+    def list_output_modules(self):
+        return ("rhvoice", "espeak-ng", "dummy")
+
+    def set_output_module(self, module):
+        self.module = module
+
+    def list_synthesis_voices(self):
+        if self.module == "rhvoice":
+            return (("Letícia-F123", "pt", "none"),)
+        return (("Portuguese (Brazil)", "pt-BR", "none"),)
+
+    def set_synthesis_voice(self, name):
+        self.voice = name
+
+    def set_rate(self, rate):
+        self.rate = rate
+
+
+class FakeSpeechd:
+    name = "Linux Speech Dispatcher"
+
+    def __init__(self):
+        self._client = FakeSpeechdClient()
+
+    def is_active(self):
+        return True
+
+
+def test_speechd_synthesizers_become_engines():
+    s = Speech(backend=_Auto([FakeSpeechd]))
+    assert s.engines() == ["Linux Speech Dispatcher", "speechd:rhvoice", "speechd:espeak-ng"]
+    assert s.shared_output("auto").name == "Linux Speech Dispatcher"
+    assert [v.name for v in s.voices("speechd:rhvoice")] == ["Letícia-F123"]
+    assert [v.name for v in s.voices("auto")] == ["Portuguese (Brazil)"]
+
+
+def test_speechd_with_one_synthesizer_adds_nothing():
+    class One(FakeSpeechd):
+        def __init__(self):
+            super().__init__()
+            self._client.list_output_modules = lambda: ("espeak-ng", "dummy")
+
+    assert Speech(backend=_Auto([One])).engines() == ["Linux Speech Dispatcher"]
+
+
+def test_speechd_engine_labels():
+    from mud4all.voices import engine_label
+
+    assert engine_label("speechd:rhvoice") == "RHVoice"
+    assert engine_label("speechd:piper-generic") == "piper-generic"

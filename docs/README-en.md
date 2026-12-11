@@ -7,8 +7,22 @@
 **A free MUD client, made for people who play with a screen reader.**
 It runs on Windows, macOS and Linux, in Português, Español and English, and everything can be done with the keyboard.
 
+## Download version 0.1.0
+
+| Your system | Installer |
+| --- | --- |
+| Windows 10 and 11 (64-bit) | [Download for Windows 10 and 11](https://github.com/victorabda/mud4all/releases/download/v0.1.0/MUD4all-Setup-0.1.0.exe) |
+| Windows 7 and 8 (64-bit) | [Download for Windows 7 and 8](https://github.com/victorabda/mud4all/releases/download/v0.1.0/MUD4all-Setup-0.1.0-Windows7-8.exe) (experimental) |
+| 32-bit Windows | [Download for 32-bit Windows](https://github.com/victorabda/mud4all/releases/download/v0.1.0/MUD4all-Setup-0.1.0-Windows-32bits.exe) (experimental) |
+| macOS on Apple Silicon (M1 or newer) | [Download for Apple Silicon Mac](https://github.com/victorabda/mud4all/releases/download/v0.1.0/MUD4all-0.1.0-macOS-AppleSilicon.dmg) |
+| macOS on an Intel processor | [Download for Intel Mac](https://github.com/victorabda/mud4all/releases/download/v0.1.0/MUD4all-0.1.0-macOS-Intel.dmg) (experimental) |
+| Debian and Ubuntu | [Download for Linux (.deb)](https://github.com/victorabda/mud4all/releases/download/v0.1.0/mud4all_0.1.0_amd64.deb) |
+| Debian and Ubuntu on ARM | [Download for Linux ARM (.deb)](https://github.com/victorabda/mud4all/releases/download/v0.1.0/mud4all_0.1.0_arm64.deb) |
+
+The ones marked experimental have had little testing. See [how to install](#installation) or
+[all versions](https://github.com/victorabda/mud4all/releases).
+
 > Created and developed by Victor Augusto Borges Dias de Almeida · A BrMUD Engine project
-> Current version: 0.1.0 · [Download the installer](https://github.com/victorabda/mud4all/releases/latest)
 
 ## Contents
 
@@ -63,7 +77,7 @@ Download the **installer** for your system.
 | Windows 7 or 8, or 32-bit Windows | [Older Windows](#windows-7-8-and-32-bit-with-the-installer) (experimental) |
 | macOS on Apple Silicon (M1 or newer) | [macOS](#macos-with-the-installer) |
 | macOS on an Intel processor | [macOS](#macos-with-the-installer) (experimental) |
-| Debian 12, Ubuntu 24.04 or newer | [deb package](#linux-with-the-deb-package) (experimental) |
+| Debian 12, Ubuntu 24.04 or newer | [deb package](#linux-with-the-deb-package) |
 
 "Experimental" means the installer is new and has had little testing. If something fails,
 [tell us what happened](https://github.com/victorabda/mud4all/issues).
@@ -125,16 +139,22 @@ Keyboard.
 
 ### Linux with the deb package
 
-Experimental. For 64-bit Debian 12, Ubuntu 24.04 or newer (and derivatives).
+For 64-bit Debian 12, Ubuntu 24.04 or newer (and derivatives). There is one file for each processor: the one
+ending in `amd64.deb` is for Intel and AMD; the one ending in `arm64.deb`, for ARM. The command
+`dpkg --print-architecture` tells you which is yours.
 
 1. On the [latest release page](https://github.com/victorabda/mud4all/releases/latest), under **Assets**, download the file ending in `.deb`.
 2. In a terminal, go into the folder where you downloaded it and run:
 
 ```bash
-sudo apt install ./mud4all_*_amd64.deb
+sudo apt install ./mud4all_*.deb
 ```
 
 3. Open MUD4all from the applications menu, or type `mud4all` in the terminal.
+
+On Linux, Orca is not listed as a speech engine: both Orca and MUD4all use speech-dispatcher. Under
+**Speech > Speech engine**, besides the system's default voice, each installed synthesizer is listed (eSpeak NG,
+RHVoice, Piper...). After installing a new synthesizer, log out and log in again.
 
 `apt` also installs what is missing, including speech. **Updating:** install the new `.deb` the same way.
 **Uninstalling:**

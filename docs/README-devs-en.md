@@ -538,7 +538,7 @@ SHA256 of each one. When you push a tag such as `v0.1.0`, it also creates a draf
 | 32-bit Windows | `...-Windows-32bits.exe` | PyInstaller 5, 32-bit Python 3.8 | Experimental |
 | macOS Apple Silicon | `MUD4all-<version>-macOS-AppleSilicon.dmg` | PyInstaller 6, local signature | Tested |
 | macOS Intel | `MUD4all-<version>-macOS-Intel.dmg` | PyInstaller 6, local signature | Experimental |
-| Debian 12, Ubuntu 24.04+ | `mud4all_<version>_amd64.deb` | Source plus the libraries the distribution lacks | Experimental |
+| Debian 12, Ubuntu 24.04+ | `mud4all_<version>_amd64.deb` and `..._arm64.deb` | Source plus the libraries the distribution lacks | Tested |
 
 If an experimental one fails, the others are still published. Each must be built on its own system, in the project
 folder, with the project already [installed](#installing-from-source).
@@ -601,7 +601,8 @@ Before publishing, install and check:
 - [x] Per-world logs, with rotation
 - [x] Speedwalking and word completion
 - [x] Installer for Windows 10 and 11 and for Apple Silicon macOS
-- [x] Experimental installers for Windows 7, 8 and 32-bit, Intel macOS and Linux
+- [x] Installer for Linux (.deb)
+- [x] Experimental installers for Windows 7, 8 and 32-bit and Intel macOS
 - [ ] Test the experimental ones on real machines
 
 ## Contributing
