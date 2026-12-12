@@ -18,7 +18,9 @@ tipo, então podem falar ao mesmo tempo. Leitores de tela têm um canal só.
 from __future__ import annotations
 
 import copy
+import gc
 import logging
+import sys
 import time
 
 from .i18n import _
@@ -72,6 +74,9 @@ def speech_seconds(text: str, speed: float = 1.0) -> float:
 
 # Motores que podem ter várias instâncias falando juntas.
 _MULTI_INSTANCE = {"MacSpeech", "sapi5", "Linux Speech Dispatcher"}
+
+
+SPEECHD_NAME = "Linux Speech Dispatcher"
 
 
 def _multi_instance(name: str) -> bool:
@@ -204,11 +209,7 @@ class Channel:
             return
         if mode == "interrupt":
             self._queue.clear()
-        try:
-            out.speak(text, interrupt=(mode == "interrupt"))
-            self.speech.spoke(out, text)
-        except Exception as e:
-            self.speech.failed(self.kind, e)
+        self._say(out, text, mode == "interrupt")
 
     def pump(self) -> None:
         """Fala de uma vez o que está na fila, se o motor já terminou a fala anterior."""
@@ -218,15 +219,30 @@ class Channel:
         if out is None:
             self._queue.clear()
             return
-        if _is_busy(out) or self.speech.still_speaking(out):
+        if (_is_busy(out) and not self.speech.stuck(out)) or self.speech.still_speaking(out):
             return
         text = "\n".join(self._queue)
         self._queue.clear()
+        self._say(out, text, False)
+
+    def _say(self, out, text: str, interrupt: bool) -> None:
+        """Fala no motor. Se a ligação com ele caiu (o speech-dispatcher foi reiniciado, como o Pied faz
+        ao trocar de voz), refaz a ligação, põe a voz de novo e tenta mais uma vez."""
         try:
-            out.speak(text, interrupt=False)
-            self.speech.spoke(out, text)
-        except Exception as e:
-            self.speech.failed(self.kind, e)
+            out.speak(text, interrupt=interrupt)
+        except Exception as first:
+            reconnect = getattr(out, "reconnect", None)
+            if reconnect is None:
+                self.speech.failed(self.kind, first)
+                return
+            try:
+                reconnect()
+                self.speech.apply_settings()
+                out.speak(text, interrupt=interrupt)
+            except Exception as e:
+                self.speech.failed(self.kind, e)
+                return
+        self.speech.spoke(out, text)
 
     def silence(self) -> None:
         """Esvazia a fila e cala o motor."""
@@ -273,6 +289,7 @@ class Speech:
         self.now = now
         self._hold_until = 0.0
         self._speaking_until: dict = {}  # id(motor) -> quando a última fala deve terminar
+        self._last_spoken: dict = {}  # id(motor) -> (quando, texto) da última fala
         self.on_refused = None  # chamado, uma vez só, quando o VoiceOver recusa a fala
         self._refused_told = False
         self._refused_logged = False
@@ -349,10 +366,38 @@ class Speech:
 
     # ----- motores e vozes (do texto do MUD, usados pelo menu Fala) -----
     def engines(self) -> list[str]:
-        """Nomes dos motores que carregaram e estão ativos agora."""
+        """Nomes dos motores que o jogador pode escolher, entre os ativos agora.
+
+        O speech-dispatcher "puro" fica de fora: no Linux é o que o Automático já usa (o sintetizador
+        padrão do sistema), e os outros sintetizadores aparecem cada um com o seu nome.
+        """
         if not self._backend:
             return []
-        return self._backend.active_names()
+        return [name for name in self._backend.active_names() if name != SPEECHD_NAME]
+
+    def outputs(self) -> list:
+        """Os motores que estão falando cada tipo de voz agora, sem repetir."""
+        found: dict = {}
+        for ch in self._channels.values():
+            out = ch.output()
+            if out is not None:
+                found[id(out)] = out
+        return list(found.values())
+
+    def stop_outputs(self, outs: list) -> None:
+        """Cala esses motores, sem esvaziar as filas: o que ainda não foi enviado sai pelo motor novo.
+
+        Serve quando o motor muda: o que o motor antigo já recebeu não pode continuar falando.
+        """
+        for out in outs:
+            self.spoke(out, "")
+            try:
+                if hasattr(out, "silence"):
+                    out.silence()
+                else:
+                    out.speak("", interrupt=True)
+            except Exception as e:
+                log.info("Erro ao calar o motor antigo: %s", e)
 
     def current_output(self):
         """O motor que fala o texto do MUD."""
@@ -415,6 +460,27 @@ class Speech:
             silenced.add(id(out))
             ch.silence()
 
+    def close(self) -> None:
+        """O programa vai fechar: cala o que estiver falando e fecha as ligações com o speech-dispatcher.
+
+        Sem isto, o speech-dispatcher termina de falar o que já recebeu depois de o programa sair.
+        """
+        for ch in self._channels.values():
+            ch._queue.clear()
+        try:
+            self.silence()
+        except Exception as e:
+            log.info("Erro ao calar ao fechar: %s", e)
+        outs = list(self._backend.outputs) if self._backend else []
+        outs += [ch._out for ch in self._channels.values() if ch._out is not None]
+        for out in outs:
+            if getattr(out, "name", "").startswith(SPEECHD_PREFIX) or getattr(out, "name", "") == "Linux Speech Dispatcher":
+                try:
+                    out._client.cancel()
+                except Exception as e:
+                    log.info("Erro ao calar o speech-dispatcher: %s", e)
+        _close_speechd_clients()
+
     def entered(self) -> None:
         """A linha de comando foi enviada (Enter): a fala do MUD espera o eco do leitor de tela."""
         out = self._channels["incoming"].output()
@@ -427,6 +493,7 @@ class Speech:
 
     def spoke(self, out, text: str) -> None:
         """O motor começou a falar `text` (vazio: foi calado). Só conta nos que não dizem quando terminam."""
+        self._last_spoken[id(out)] = (self.now(), text)
         if getattr(out, "name", "") in ESTIMATED_ENGINES:
             self._speaking_until[id(out)] = self.now() + speech_seconds(text, self.settings.get("speed", 1.0))
 
@@ -444,6 +511,18 @@ class Speech:
         if not self._refused_told and self.on_refused is not None:
             self._refused_told = True  # antes de avisar: o próprio aviso também não vai ser falado
             self.on_refused()
+
+    def stuck(self, out) -> bool:
+        """True se o motor diz que ainda fala, mas já passou muito mais que o tempo esperado.
+
+        Acontece quando a ligação cai no meio da fala e o aviso de fim nunca chega: sem isto a fila esperaria para sempre.
+        """
+        when, text = self._last_spoken.get(id(out), (self.now(), ""))
+        if self.now() - when <= speech_seconds(text) * 2 + 10:
+            return False
+        if hasattr(out, "_is_speaking"):
+            out._is_speaking = False
+        return True
 
     def still_speaking(self, out) -> bool:
         """True se, pela estimativa, o motor ainda não terminou a última fala."""
@@ -589,6 +668,47 @@ def _fix_voiceover(out) -> None:
     out.is_active = lambda: _voiceover_pid() is not None
 
 
+def _close_speechd_clients() -> None:
+    """Fecha toda ligação aberta com o speech-dispatcher, esteja onde estiver.
+
+    Uma ligação esquecida é fechada pelo Python só quando ele já está terminando, e aí a biblioteca
+    do speechd não consegue parar a thread dela e escreve "PythonFinalizationError" no terminal.
+    Fechar uma ligação já fechada não faz nada.
+    """
+    speechd = sys.modules.get("speechd")
+    client_class = getattr(speechd, "SSIPClient", None)
+    if client_class is None:
+        return
+    for obj in gc.get_objects():
+        try:
+            if isinstance(obj, client_class):
+                obj.close()
+        except Exception as e:
+            log.info("Erro ao fechar o speech-dispatcher: %s", e)
+
+
+def _make_reconnectable(out) -> None:
+    """Dá ao speech-dispatcher um `reconnect()`, para voltar a falar depois de ele ser reiniciado."""
+    if getattr(out, "name", "") != "Linux Speech Dispatcher" and not getattr(out, "name", "").startswith(SPEECHD_PREFIX):
+        return
+
+    def reconnect() -> None:
+        import speechd
+
+        try:
+            out._client.close()
+        except Exception:
+            pass
+        client = speechd.SSIPClient("")
+        module = getattr(out, "_module", None)
+        if module:
+            client.set_output_module(module)
+        out._client = client
+        out._is_speaking = False
+
+    out.reconnect = reconnect
+
+
 def _speechd_modules(out) -> list:
     """Uma saída para cada sintetizador do speech-dispatcher (eSpeak NG, RHVoice, Piper...).
 
@@ -607,7 +727,9 @@ def _speechd_modules(out) -> list:
     result = []
     for module in modules:
         try:
-            result.append(_speechd_class(type(out), module)())
+            module_out = _speechd_class(type(out), module)()
+            _make_reconnectable(module_out)
+            result.append(module_out)
         except Exception as e:
             log.info("Sintetizador %s indisponível: %s", module, e)
     return result
@@ -621,7 +743,7 @@ def _speechd_class(base, module: str):
         if self._client is not None:
             self._client.set_output_module(module)
 
-    return type("SpeechdModule", (base,), {"name": SPEECHD_PREFIX + module, "__init__": __init__})
+    return type("SpeechdModule", (base,), {"name": SPEECHD_PREFIX + module, "_module": module, "__init__": __init__})
 
 
 class _Auto:
@@ -635,6 +757,7 @@ class _Auto:
                 out = cls()
                 _fix_system_access(out)
                 _fix_voiceover(out)
+                _make_reconnectable(out)
                 self.outputs.append(out)
             except Exception as e:
                 log.info("Motor %s indisponível: %s", getattr(cls, "name", cls), e)

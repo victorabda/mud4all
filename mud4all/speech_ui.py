@@ -87,7 +87,9 @@ class VoiceTypesDialog(wx.Dialog):
         self._engines = self._engine_options()
         self.engine.Set([self._engine_text(e) for e in self._engines])
         current = st.get("engine", "auto")
-        self.engine.SetSelection(self._engines.index(current) if current in self._engines else 0)
+        if current not in self._engines:
+            current = "auto"  # motor que não está aberto (ou o speech-dispatcher puro): vale o automático
+        self.engine.SetSelection(self._engines.index(current))
         self.speed.SetSelection(SPEEDS.index(step_speed(float(st.get("speed", 1.0)), 0)))
         self.mode.SetSelection(MODES.index(st.get("mode", "queue")) if st.get("mode") in MODES else 0)
         self.stop_on_typing.SetValue(bool(st.get("stop_on_typing")))

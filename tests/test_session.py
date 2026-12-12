@@ -100,3 +100,4 @@ def test_rename_world_moves_vipmud_files_and_variables(tmp_path, monkeypatch):
     assert manager.library.file_path(manager.library.files[0]).exists()
     assert manager.variables.world("Novo").get("hp") == "10"
     assert (logs_dir() / "Novo").is_dir()
+

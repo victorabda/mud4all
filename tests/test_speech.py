@@ -74,7 +74,8 @@ def test_pick_default_prefers_pt_br():
     vs = [Voice("a", "Alex", "en-US"), Voice("j", "Joana", "pt-PT"), Voice("l", "Luciana", "pt_BR")]
     assert pick_default(vs).id == "l"
     assert pick_default(vs[:2]).id == "j"
-    assert pick_default(vs[:1]) is None
+    assert pick_default(vs[:1]).id == "a"  # sem português, a primeira em inglês
+    assert pick_default([Voice("x", "Sayo", "ja")]) is None
 
 
 def test_apply_settings_uses_portuguese_and_rate(monkeypatch):
@@ -631,8 +632,9 @@ class FakeSpeechd:
 
 def test_speechd_synthesizers_become_engines():
     s = Speech(backend=_Auto([FakeSpeechd]))
-    assert s.engines() == ["Linux Speech Dispatcher", "speechd:rhvoice", "speechd:espeak-ng"]
+    assert s.engines() == ["speechd:rhvoice", "speechd:espeak-ng"]  # o puro é o Automático
     assert s.shared_output("auto").name == "Linux Speech Dispatcher"
+    assert s.shared_output("Linux Speech Dispatcher").name == "Linux Speech Dispatcher"  # config antiga segue valendo
     assert [v.name for v in s.voices("speechd:rhvoice")] == ["Letícia-F123"]
     assert [v.name for v in s.voices("auto")] == ["Portuguese (Brazil)"]
 
@@ -643,7 +645,7 @@ def test_speechd_with_one_synthesizer_adds_nothing():
             super().__init__()
             self._client.list_output_modules = lambda: ("espeak-ng", "dummy")
 
-    assert Speech(backend=_Auto([One])).engines() == ["Linux Speech Dispatcher"]
+    assert Speech(backend=_Auto([One])).engines() == []
 
 
 def test_speechd_engine_labels():
@@ -651,3 +653,94 @@ def test_speechd_engine_labels():
 
     assert engine_label("speechd:rhvoice") == "RHVoice"
     assert engine_label("speechd:piper-generic") == "piper-generic"
+
+
+class DroppingOut(FakeOut):
+    """Um motor cuja ligação caiu: a primeira fala falha até chamar reconnect()."""
+
+    def __init__(self):
+        super().__init__("Drop")
+        self.alive = False
+        self.reconnected = 0
+
+    def speak(self, text, interrupt=False):
+        if not self.alive:
+            raise BrokenPipeError("speech-dispatcher reiniciou")
+        super().speak(text, interrupt)
+
+    def reconnect(self):
+        self.reconnected += 1
+        self.alive = True
+
+
+def test_speech_reconnects_and_repeats_when_the_connection_drops():
+    o = DroppingOut()
+    s = Speech(backend=backend(o))
+    s.speak("aviso", interrupt=True)
+    assert o.reconnected == 1 and [t for t, _ in o.said] == ["aviso"]
+    s.speak_incoming("texto")
+    s.pump()
+    assert [t for t, _ in o.said] == ["aviso", "texto"] and o.reconnected == 1
+
+
+def test_queue_does_not_wait_forever_for_a_speech_that_never_ends():
+    clock = [0.0]
+
+    class Stuck(FakeOut):
+        def is_speaking(self):
+            return bool(self.said)  # depois da primeira fala, o aviso de fim nunca chega
+
+    o = Stuck()
+    s = Speech(backend=backend(o), now=lambda: clock[0])
+    s.speak_incoming("primeira")
+    s.pump()
+    s.speak_incoming("segunda")
+    s.pump()
+    assert [t for t, _ in o.said] == ["primeira"]
+    clock[0] = 100.0
+    s.pump()
+    assert [t for t, _ in o.said] == ["primeira", "segunda"]
+
+
+def test_close_silences_and_closes_speech_dispatcher_connections(monkeypatch):
+    import sys
+    import types
+
+    class Client:
+        def __init__(self):
+            self.calls = []
+
+        def cancel(self):
+            self.calls.append("cancel")
+
+        def close(self):
+            self.calls.append("close")
+
+    class Spd(FakeOut):
+        def __init__(self):
+            super().__init__("Linux Speech Dispatcher")
+            self._client = Client()
+
+    monkeypatch.setitem(sys.modules, "speechd", types.SimpleNamespace(SSIPClient=Client))
+    o = Spd()
+    forgotten = Client()  # uma ligação que nenhum motor guarda
+    s = Speech(backend=backend(o))
+    s.speak_incoming("texto na fila")
+    s.close()
+    assert o.silenced >= 1 and o._client.calls[-2:] == ["cancel", "close"]
+    assert forgotten.calls == ["close"]
+    s.pump()
+    assert o.said == []
+
+
+def test_changing_engine_silences_the_old_one_but_keeps_the_queue():
+    old, new = FakeOut("Old"), FakeOut("New")
+    s = Speech(backend=backend(old, new))
+    s.speak_incoming("na fila")
+    before = s.outputs()
+    assert before == [old]
+    s.settings["engine"] = "New"
+    s.stop_outputs(before)
+    assert old.silenced == 1 and new.silenced == 0
+    s.pump()
+    assert new.said == [("na fila", False)] and old.said == []

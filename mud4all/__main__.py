@@ -7,6 +7,26 @@ import os
 import sys
 
 
+DESCRIPTION = """\
+MUD4all: cliente de MUD acessível para leitores de tela, para Windows, macOS e Linux.
+
+Fala o texto do jogo pelo leitor de tela (VoiceOver, NVDA, JAWS, Orca e outros) ou pela
+voz do sistema. Tem mundos salvos com login automático, abas, aliases, triggers, teclas,
+sons, logs e scripts do VipMud. Tudo funciona pelo teclado, em português, espanhol e inglês.
+
+Sem argumentos, abre a janela. Com um endereço, já conecta a ele."""
+
+EPILOG = """\
+exemplos:
+  mud4all                                   abre a janela
+  mud4all play.brmud.com.br 4000            abre a janela e conecta a este endereço
+  mud4all --terminal -m TormentaMUD         modo terminal, conectado a um mundo salvo
+  mud4all -t -s play.brmud.com.br           modo terminal, com a fala do MUD ligada
+
+Dentro do programa, a ajuda fica no menu Ajuda (janela) ou no comando /ajuda (terminal).
+Os mundos, scripts e logs ficam na pasta de configuração do seu usuário."""
+
+
 def has_display() -> bool:
     """No Linux, diz se há ambiente gráfico. Nos outros sistemas há sempre."""
     if not sys.platform.startswith("linux"):
@@ -16,18 +36,31 @@ def has_display() -> bool:
 
 def main(argv: list | None = None) -> None:
     """Lê a linha de comando e abre a janela ou o modo terminal."""
-    p = argparse.ArgumentParser(prog="mud4all", description="Cliente de MUD acessível")
-    p.add_argument("host", nargs="?", help="endereço do MUD")
-    p.add_argument("port", nargs="?", type=int, default=4000, help="porta (padrão 4000)")
+    p = argparse.ArgumentParser(
+        prog="mud4all",
+        description=DESCRIPTION,
+        epilog=EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        add_help=False,
+    )
+    p.add_argument("-h", "--help", action="help", help="mostra esta ajuda e sai")
+    p.add_argument("host", nargs="?",
+                   help="endereço do MUD (ex.: play.brmud.com.br). Sem ele, abre sem conectar, ou conecta ao "
+                        "mundo padrão, se houver um")
+    p.add_argument("port", nargs="?", type=int, default=4000, help="porta do MUD (padrão: 4000)")
     p.add_argument(
         "--encoding",
         default=None,
-        help="utf-8, iso-8859-1, cp1252 ou auto; sem esta opção, vale a escolha do menu Exibição > Codificação",
+        help="codificação do texto: utf-8, iso-8859-1, cp1252 ou auto (combina com o servidor). Sem esta "
+             "opção, vale a escolha do menu Exibição > Codificação",
     )
     p.add_argument("-t", "--terminal", action="store_true",
-                   help="modo terminal, sem janela (automático no Linux sem ambiente gráfico)")
-    p.add_argument("-m", "--world", help="modo terminal: conecta a um mundo salvo, pelo nome")
-    p.add_argument("-s", "--speech", action="store_true", help="modo terminal: liga a fala do MUD4all")
+                   help="usa o modo terminal, sem janela, para o console e para SSH. É automático no Linux "
+                        "sem ambiente gráfico")
+    p.add_argument("-m", "--world", metavar="MUNDO",
+                   help="modo terminal: conecta a um mundo salvo, pelo nome ou pelo número da lista")
+    p.add_argument("-s", "--speech", action="store_true",
+                   help="modo terminal: fala o texto do MUD com o leitor de tela ou a voz do sistema")
     args = p.parse_args(argv)
     from .telnet import normalize_encoding
 

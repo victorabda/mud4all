@@ -8,6 +8,7 @@ import wx
 import wx.adv
 
 from . import __version__, apng
+from .build import version_text
 from .i18n import ABOUT_TEXT, _, app_name
 from .wxutil import set_accessible_names
 from .wxutil import ICON_PATH
@@ -54,12 +55,12 @@ class AboutDialog(wx.Dialog):
         title.SetFont(title.GetFont().Scaled(2.0).Bold())
         names.Add(title, 0, wx.ALIGN_CENTER_HORIZONTAL | wx.BOTTOM, 4)
         names.Add(wx.StaticText(self, label=_("Cliente de MUD acessível")), 0, wx.ALIGN_CENTER_HORIZONTAL | wx.BOTTOM, 2)
-        names.Add(wx.StaticText(self, label=_("Versão {version}").format(version=__version__)), 0, wx.ALIGN_CENTER_HORIZONTAL)
+        names.Add(wx.StaticText(self, label=_("Versão {version}").format(version=version_text(__version__))), 0, wx.ALIGN_CENTER_HORIZONTAL)
         sizer.Add(names, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
 
         # Texto num campo somente leitura: o leitor de tela lê e navega por linhas e palavras.
         body = _(ABOUT_TEXT).format(author=ABOUT_AUTHOR)
-        self.text = wx.TextCtrl(self, value=_("{app}, versão {version}.").format(app=app_name(), version=__version__) + "\n\n" + body,
+        self.text = wx.TextCtrl(self, value=_("{app}, versão {version}.").format(app=app_name(), version=version_text(__version__)) + "\n\n" + body,
                                 style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2,
                                 size=(520, 260), name=_("Sobre"))
         sizer.Add(self.text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)

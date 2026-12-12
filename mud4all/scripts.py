@@ -426,7 +426,7 @@ KEY_NAMES = FUNCTION_KEYS + NUMPAD_KEYS + LETTERS + DIGITS + EDIT_KEYS
 # Atalhos do programa e de edição de texto, que uma key não pode tomar.
 RESERVED = {
     "Ctrl-Shift-C", "Ctrl-Shift-R", "Ctrl-R", "Ctrl-Q", "Ctrl-Shift-F", "Ctrl-Shift-Up", "Ctrl-Shift-Down",
-    "Ctrl-Shift-V", "Ctrl-Shift-T", "Ctrl-Shift-X", "Ctrl-Shift-H", "Ctrl-L", "Ctrl-W", "Ctrl-NumPlus", "Ctrl-NumMinus",
+    "Ctrl-Shift-V", "Ctrl-Shift-P", "Ctrl-Shift-T", "Ctrl-Shift-X", "Ctrl-Shift-H", "Ctrl-L", "Ctrl-W", "Ctrl-NumPlus", "Ctrl-NumMinus",
     "Ctrl-C", "Ctrl-V", "Ctrl-X", "Ctrl-A", "Ctrl-Z", "Ctrl-H", "Ctrl-M", "Alt-F4",
     *(f"Ctrl-{i}" for i in range(1, 10)),
     *(f"Alt-{i}" for i in range(1, 10)),  # reler as últimas linhas

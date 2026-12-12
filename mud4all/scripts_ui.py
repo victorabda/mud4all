@@ -39,7 +39,7 @@ _MODIFIER_CODES = (wx.WXK_CONTROL, wx.WXK_RAW_CONTROL, wx.WXK_SHIFT, wx.WXK_ALT,
 def combo_from_event(event: wx.KeyEvent) -> Optional[str]:
     """A tecla apertada como texto ("Ctrl-F1"), ou None se não pode ser uma key.
 
-    "Ctrl" é o Cmd no macOS, como no resto do wx; a tecla Control do Mac fica de fora.
+    "Ctrl" é o Cmd no macOS, como no resto do wx; a tecla Control do macOS fica de fora.
     """
     if sys.platform == "darwin" and event.RawControlDown():
         return None
@@ -373,7 +373,7 @@ class KeyDialog(ItemDialog):
         self.capture = self.row(_("Aperte a &tecla:"), lambda: wx.TextCtrl(self))
         hint = _("Com o cursor neste campo, aperte a tecla ou a combinação. Tab passa para o próximo.")
         if sys.platform == "darwin":
-            hint += " " + _("No Mac, as teclas F podem pedir a tecla fn junto.")
+            hint += " " + _("No macOS, as teclas F podem pedir a tecla fn junto.")
         self.instruction(hint, self.capture)
         self.status = self.wide(wx.StaticText(self, label=""))  # o resultado, também para quem enxerga
         self.key = self.row(_("Ou escol&ha na lista:"), lambda: wx.Choice(

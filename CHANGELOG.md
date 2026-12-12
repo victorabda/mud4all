@@ -2,6 +2,39 @@
 
 Mudanças do MUD4all, versão por versão.
 
+## 0.2.0 (12/12/2026)
+
+Foco no Linux, na fala e na identificação de cada versão.
+
+### Fala
+
+- **Fala > Parar de falar agora** (Cmd/Ctrl+Shift+P), o primeiro item do menu, cala a voz e esvazia a fila.
+- Ao trocar o motor de fala, o motor antigo para de falar na hora.
+- Ao fechar o programa, a fala para na hora.
+- No Linux, cada sintetizador do speech-dispatcher (eSpeak NG, RHVoice, Piper...) é um motor de fala, com as vozes dele. "Voz do sistema (speech-dispatcher)" saiu da lista: é o que o Automático já usa.
+- No Linux, a fala volta sozinha quando o speech-dispatcher é reiniciado (como o Pied faz ao trocar de voz), sem precisar fechar o programa.
+- No Linux, fechar o programa não mostra mais mensagens de erro no terminal.
+- Se o motor não tem voz em português, a primeira em inglês (ou espanhol) aparece marcada no menu Voz.
+
+### Conexão
+
+- **Conexão > Salvar mundo**, para uma conexão rápida: abre o formulário preenchido para conferir e salvar.
+- A reconexão automática tenta em 10, 30 e 60 segundos; depois disso, para.
+- O nome enviado ao MUD diz o sistema e o processador (`MUD4ALL-WIN`, `MUD4ALL-MACOS-INTEL`, `MUD4ALL-LINUX-ARM` etc.). Quem tem scripts no servidor que comparam o nome exato `MUD4ALL` precisa comparar só o começo.
+
+### Exibição e modo terminal
+
+- No Linux, a fonte padrão é a Monospace, e as fontes Noto Color Emoji e Noto Sans SignWriting saíram da lista.
+- Trocar a fonte não tira mais as cores do texto que já estava na janela.
+- O **Sobre** mostra a versão e para qual sistema ela foi feita.
+- No modo terminal, a lista de comandos aparece ao abrir e está alinhada. A ajuda de `mud4all --help` ficou mais completa.
+
+### Instalação
+
+- O instalador para Debian e Ubuntu (`.deb`) deixou de ser experimental, ganhou a versão para ARM e traz descrição, licença e dados do desenvolvedor para as lojas de aplicativos.
+- Pacote `.rpm` para Fedora (Intel/AMD e ARM) e AppImage para outras distribuições (Intel/AMD), experimentais. A receita para o AUR (Arch) também está pronta.
+- Os instaladores têm nomes padronizados: `MUD4all-<versão>-<sistema>`, como `MUD4all-0.2.0-Win.exe` ou `MUD4all-0.2.0-Linux-ARM.deb`.
+
 ## 0.1.0 (11/12/2026)
 
 Primeira versão: um cliente de MUD gratuito (licença GPLv3), feito para quem joga com leitor de tela, no
@@ -13,8 +46,8 @@ Windows, no macOS e no Linux.
   administrador. Como ainda não tem assinatura digital, o Windows mostra um aviso ao abrir: **Mais informações >
   Executar assim mesmo**.
 - Instalador para macOS com Apple Silicon (`.dmg`).
-- Instalador para Debian e Ubuntu (`.deb`), para processadores Intel/AMD e ARM.
-- Instaladores experimentais para Windows 7 e 8, Windows de 32 bits e macOS com Intel (`.dmg`).
+- Instaladores experimentais para Windows 7 e 8, Windows de 32 bits, macOS com Intel (`.dmg`) e Debian e Ubuntu
+  (`.deb`).
 - O desinstalador do Windows pergunta se apaga também os mundos, scripts e logs. A resposta padrão é Não.
 - Em qualquer sistema, o programa também roda a partir do código-fonte.
 
@@ -34,7 +67,6 @@ Windows, no macOS e no Linux.
 
 - Leitores de tela (VoiceOver, NVDA, JAWS, Orca e outros) ou voz do sistema.
 - Escolha de motor, voz e velocidade; vozes em português, espanhol e inglês.
-- No Linux, cada sintetizador do speech-dispatcher (eSpeak NG, RHVoice, Piper...) é um motor de fala.
 - Tipos de voz separados: texto do MUD, avisos e revisão da saída. O eco da digitação fica com o leitor de tela.
 - Fala própria para cada mundo, com o motor de fala valendo para o programa todo.
 - Fila de fala ajustada para o VoiceOver não cortar uma frase com a seguinte.
@@ -119,3 +151,4 @@ Windows, no macOS e no Linux.
 - Speedwalk e completar palavras.
 - Os instaladores experimentais ainda não foram testados em máquinas de verdade.
 - O Windows 7 é experimental e não foi testado.
+- O Linux foi testado só em contêiner, sem ouvir o Orca.

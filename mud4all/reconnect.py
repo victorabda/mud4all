@@ -1,7 +1,7 @@
 """Reconexão automática: decide se e quando conectar de novo depois de uma queda.
 
 Só vale para quedas: quem desconecta pelo programa, ou sai do jogo com um comando
-como "quit", não é reconectado. As tentativas são poucas e cada vez mais
+como "quit", não é reconectado. São três tentativas, cada vez mais
 espaçadas, para não insistir num servidor fora do ar nem brigar com outra sessão
 do mesmo personagem.
 """
@@ -11,7 +11,7 @@ from __future__ import annotations
 import time
 from typing import Callable, Optional
 
-DELAYS = (3, 10, 30, 60, 60)  # segundos antes de cada tentativa
+DELAYS = (10, 30, 60)  # segundos antes de cada tentativa; depois da última, desiste
 STABLE_AFTER = 60.0  # conexão que durou isto zera a contagem de tentativas
 QUIT_WINDOW = 15.0  # queda até este tempo depois de um comando de saída é de propósito
 # "0" é a opção de sair no menu dos MUDs da família Diku.

@@ -400,9 +400,10 @@ Para los sonidos:
 
 ### Cómo reconocer MUD4all
 
-- **TTYPE:** envíe `IAC DO TTYPE` y pregunte tres veces. Las respuestas son `MUD4ALL`, `XTERM-256COLOR` y
+- **TTYPE:** envíe `IAC DO TTYPE` y pregunte tres veces. Las respuestas son el nombre del cliente (abajo), `XTERM-256COLOR` y
   `MTTS 13` (ANSI, UTF-8 y 256 colores).
-- **GMCP** (opción 201): MUD4all envía `Core.Hello {"client": "mud4all", "version": "..."}` y `Core.Supports.Set`
+  El nombre del cliente dice la compilación: `MUD4ALL-WIN`, `MUD4ALL-WIN-LEGACY`, `MUD4ALL-WIN-LEGACY-32`, `MUD4ALL-MACOS`, `MUD4ALL-MACOS-INTEL`, `MUD4ALL-LINUX`, `MUD4ALL-LINUX-ARM` (solo `MUD4ALL` en otros sistemas). Para reconocer MUD4all, compare el comienzo, `MUD4ALL`.
+- **GMCP** (opción 201): MUD4all envía `Core.Hello {"client": "MUD4ALL-WIN", "version": "..."}` y `Core.Supports.Set`
   con `Char`, `Char.Vitals`, `Char.Status`, `Room` y `Comm.Channel`. Hoy, aparte de los sonidos, esos datos solo se
   guardan: siga enviando la información también como texto.
 
@@ -532,17 +533,38 @@ añada la traducción junto con el texto nuevo.
 
 El flujo [installers.yml](../.github/workflows/installers.yml) los genera todos en GitHub. Ejecútelo en
 **Actions > Instaladores > Run workflow** y descargue el resultado en la página de la ejecución, que muestra el
-nombre, el tamaño y el SHA256 de cada uno. Al enviar una etiqueta como `v0.1.0`, también crea un borrador en
+nombre, el tamaño y el SHA256 de cada uno. Al enviar una etiqueta como `v0.2.0`, también crea un borrador en
 Releases con todos.
 
 | Para | Archivo | Cómo se hace | Estado |
 | --- | --- | --- | --- |
-| Windows 10 y 11 | `MUD4all-Setup-<versión>.exe` | PyInstaller 6 e Inno Setup, Python 3.13 | Probado |
-| Windows 7 y 8 | `...-Windows7-8.exe` | PyInstaller 5, Python 3.8 | Experimental |
-| Windows de 32 bits | `...-Windows-32bits.exe` | PyInstaller 5, Python 3.8 de 32 bits | Experimental |
-| macOS Apple Silicon | `MUD4all-<versión>-macOS-AppleSilicon.dmg` | PyInstaller 6, firma local | Probado |
+| Windows 10 y 11 | `MUD4all-<versión>-Win.exe` | PyInstaller 6 e Inno Setup, Python 3.13 | Probado |
+| Windows 7 y 8 | `...-Win-Legacy.exe` | PyInstaller 5, Python 3.8 | Experimental |
+| Windows de 32 bits | `...-Win-Legacy-32.exe` | PyInstaller 5, Python 3.8 de 32 bits | Experimental |
+| macOS Apple Silicon | `MUD4all-<versión>-macOS.dmg` | PyInstaller 6, firma local | Probado |
 | macOS Intel | `MUD4all-<versión>-macOS-Intel.dmg` | PyInstaller 6, firma local | Experimental |
-| Debian 12, Ubuntu 24.04+ | `mud4all_<versión>_amd64.deb` y `..._arm64.deb` | El código más las bibliotecas que la distribución no tiene | Probado |
+| Debian 12, Ubuntu 24.04+ | `MUD4all-<versión>-Linux.deb` y `...-Linux-ARM.deb` | El código más las bibliotecas que la distribución no tiene | Probado |
+| Fedora | `MUD4all-<versión>-Linux.rpm`, `...-Linux-ARM.rpm` | El código más las bibliotecas que la distribución no tiene | Experimental |
+| Linux (x86_64) | `MUD4all-<versión>-Linux.AppImage` | PyInstaller en un Ubuntu 20.04 | Experimental |
+| Arch (AUR) | `PKGBUILD` | `packaging/build_aur.py` | Experimental |
+
+**Fedora, AppImage y AUR** (experimentales): el `.rpm` se genera en Fedora y el AppImage en Ubuntu 20.04, la base
+más antigua con wxPython 4.2 ya compilado:
+
+```bash
+python3 packaging/build_rpm.py
+```
+
+```bash
+docker run --rm --platform linux/amd64 -v "$PWD":/src -w /src ubuntu:20.04 sh packaging/appimage.sh
+```
+
+Para el AUR, con la etiqueta ya en GitHub, ejecute `python3 packaging/build_aur.py` (o descargue el artefacto
+`aur-pkgbuild` del workflow, que ya trae `.SRCINFO`) y envíe `PKGBUILD` y `.SRCINFO` a
+`ssh://aur@aur.archlinux.org/mud4all.git`. Hace falta una cuenta en el AUR con su clave SSH.
+
+`python3 packaging/check_linux.py mud4all` comprueba un paquete instalado: la ventana se abre y speech-dispatcher
+recibe el texto del MUD. No sustituye la prueba con Orca.
 
 Si uno experimental falla, los demás se publican igual. Cada uno tiene que generarse en su propio sistema, en la
 carpeta del proyecto, con este ya [instalado](#instalar-desde-el-código-fuente).

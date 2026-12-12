@@ -20,6 +20,10 @@ MUD4all uses and that its installers carry. Each library keeps its own license.
 | [appscript](https://appscript.sourceforge.io/) (macOS) | VoiceOver | Public domain | appscript authors |
 | [PyInstaller](https://pyinstaller.org/) bootloader | Starting the Windows and macOS programs | GPL 2 with an exception for bundled programs | PyInstaller Development Team |
 
+The Linux AppImage also carries Python, wxWidgets, the speech-dispatcher Python client (`speechd`, LGPL 2.1 or
+later, Brailcom) and shared libraries from Ubuntu 20.04, each under its own license. GTK, GLib and the desktop
+libraries are used from the player's system.
+
 ## Screen reader libraries
 
 The Windows installers include the libraries below, as shipped with accessible_output3, so that MUD4all can talk

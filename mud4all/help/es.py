@@ -25,7 +25,7 @@ Para guardar un mundo y entrar automáticamente:
 
 La próxima vez, MUD4all espera a que el juego pida el nombre y la contraseña y responde solo. En el campo de comandos al conectar, uno por línea, escriba lo que quiere hacer justo después de entrar.
 
-Un mundo predeterminado se conecta al abrir el programa. Para conectar sin guardar, use Conexión rápida ({mod}+Shift+R).
+Un mundo predeterminado se conecta al abrir el programa. Para conectar sin guardar, use Conexión rápida ({mod}+Shift+R). Después, Conexión, Guardar mundo abre el formulario ya rellenado para que lo revise y lo guarde.
 
 Cada mundo se abre en una pestaña. {mod}+1 a {mod}+9 cambian de pestaña y {mod}+W la cierra. Solo la pestaña activa habla.
 
@@ -194,7 +194,7 @@ Vamos a hacer que F5 mire alrededor.
 
 1. Abra el menú Scripts y elija Teclas.
 2. Pulse {mod}+N para crear una nueva.
-3. El cursor ya está en el campo "Pulse la tecla". Pulse F5. En Mac, puede hacer falta mantener la tecla fn.
+3. El cursor ya está en el campo "Pulse la tecla". Pulse F5. En macOS, puede hacer falta mantener la tecla fn.
 4. Pulse Tab hasta "Enviar estos comandos (uno por línea)" y escriba: mirar
 5. Guarde.
 
@@ -427,6 +427,7 @@ Flecha arriba o abajo: comandos anteriores.
 Tab: alterna entre el texto del juego y la línea de comandos.
 Ctrl: calla la voz.
 {mod}+Shift+F: activa y desactiva la voz.
+{mod}+Shift+P: deja de hablar al instante.
 {alt}+1 a {alt}+9: repite las últimas líneas.
 {mod}+Shift+Flecha arriba o abajo: voz más rápida o más lenta.
 {mod}+Shift+V: tipos de voz.
@@ -460,7 +461,7 @@ Ignorar líneas en blanco viene activado: las líneas vacías no aparecen, y el 
 
 Si los acentos aparecen mal, cambie la codificación.
 
-El idioma (Português, Español o English) está en Preferencias, en el menú Inicio (en Mac, en el menú MUD4all)."""),
+El idioma (Português, Español o English) está en Preferencias, en el menú Inicio (en macOS, en el menú MUD4all)."""),
 
     ("problems", "Si algo sale mal", """\
 El programa no habla: compruebe que la voz esté activada ({mod}+Shift+F) y pruebe otro motor en el menú Voz. En macOS, para hablar con VoiceOver, abra la Utilidad VoiceOver y permita que se controle con AppleScript.

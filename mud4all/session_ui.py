@@ -85,6 +85,8 @@ class Session(wx.Panel):
         self.server_sounds: ServerSounds | None = None  # sons pedidos pelo MUD, se o mundo permitir
         self.autologin: AutoLogin | None = None
         self.world: World | None = None
+        self._color_runs: list = []  # (início, fim, cor) do texto colorido da saída, para refazer as cores
+        self._mono = None  # a fonte em uso, para os estilos não a perderem
         self.host, self.port = "", 4000
         self.ansi = AnsiParser()
         self.history: list[str] = []
@@ -600,9 +602,12 @@ class Session(wx.Panel):
         # quando o cursor não está no fim (quem estava lendo a saída ficava sem cores).
         style = wx.TextAttr(wx.Colour(*color) if color is not None else fg, bg)
         out.SetStyle(start, out.GetLastPosition(), style)
+        if color is not None:
+            self._color_runs.append((start, out.GetLastPosition(), color))
         if out.GetLastPosition() > MAX_OUTPUT_CHARS:
             cut = out.GetLastPosition() - TRIM_TO_CHARS
             out.Remove(0, cut)
+            self._color_runs = [(max(a - cut, 0), b - cut, c) for a, b, c in self._color_runs if b > cut]
             if reading:
                 pos = max(0, pos - cut)
                 sel = (max(0, sel[0] - cut), max(0, sel[1] - cut))
@@ -617,6 +622,7 @@ class Session(wx.Panel):
     def clear_output(self) -> None:
         """Apaga o texto da janela. O log não muda."""
         self.output.Clear()
+        self._color_runs = []
 
     def apply_theme(self) -> None:
         """Aplica as cores do tema à aba."""
@@ -647,6 +653,7 @@ class Session(wx.Panel):
         if face:
             info = info.FaceName(face)
         mono = wx.Font(info)
+        self._mono = mono
         self.output.SetFont(mono)
         self.entry.SetFont(mono)
         bg, fg = self.frame.theme_colors()
@@ -654,8 +661,14 @@ class Session(wx.Panel):
         attr.SetFont(mono)
         for ctrl in (self.output, self.entry):
             ctrl.SetDefaultStyle(attr)
-        self.output.SetStyle(0, self.output.GetLastPosition(), wx.TextAttr(wx.NullColour, wx.NullColour, mono))
-        self.entry.SetStyle(0, self.entry.GetLastPosition(), wx.TextAttr(wx.NullColour, wx.NullColour, mono))
+        # O SetStyle troca o estilo todo do trecho (no GTK, apaga as cores): o texto volta às cores do
+        # tema com a fonte nova, e os trechos coloridos recebem a cor de novo.
+        self.output.SetStyle(0, self.output.GetLastPosition(), attr)
+        self.entry.SetStyle(0, self.entry.GetLastPosition(), attr)
+        for start, end, color in self._color_runs:
+            run = wx.TextAttr(wx.Colour(*color), bg)
+            run.SetFont(mono)
+            self.output.SetStyle(start, end, run)
         lines = ENTRY_LINES
         height = self.entry.GetCharHeight() * lines + 12
         self.entry.SetMinSize(wx.Size(-1, height))
@@ -664,8 +677,12 @@ class Session(wx.Panel):
     def plain_colors(self) -> None:
         """Recolore todo o texto da saída e da linha de comando com as cores do tema."""
         bg, fg = self.frame.theme_colors()
+        self._color_runs = []
         for ctrl in (self.output, self.entry):
-            ctrl.SetStyle(0, ctrl.GetLastPosition(), wx.TextAttr(fg, bg))
+            attr = wx.TextAttr(fg, bg)
+            if self._mono is not None:
+                attr.SetFont(self._mono)
+            ctrl.SetStyle(0, ctrl.GetLastPosition(), attr)
 
     # ----- linha de comando -----
     def _send_entry(self) -> None:

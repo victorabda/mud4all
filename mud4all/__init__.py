@@ -4,4 +4,4 @@
 """
 
 # Único lugar da versão: o pyproject.toml e o GMCP leem daqui.
-__version__ = "0.1.0"
+__version__ = "0.2.0"

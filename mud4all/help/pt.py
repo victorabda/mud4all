@@ -25,11 +25,11 @@ Para salvar um mundo e entrar sozinho:
 
 Da próxima vez, o MUD4all espera o jogo pedir o nome e a senha e responde sozinho. No campo de comandos ao conectar, um por linha, você coloca o que quer fazer logo depois de entrar.
 
-Com "Definir como padrão", o mundo conecta quando o programa abre. Para conectar sem salvar, use Conexão rápida ({mod}+Shift+R).
+Com "Definir como padrão", o mundo conecta quando o programa abre. Para conectar sem salvar, use Conexão rápida ({mod}+Shift+R). Depois, Conexão, Salvar mundo abre o formulário já preenchido para você conferir e salvar.
 
 Cada mundo abre numa aba. {mod}+1 a {mod}+9 trocam de aba e {mod}+W fecha. Só a aba ativa fala.
 
-Reconectar automaticamente, no menu Conexão, vem ligado: se a conexão cair, o programa tenta de novo algumas vezes. Ele não reconecta quando você sai do jogo (quit ou sair) ou escolhe Desconectar. Desconectar também cancela uma reconexão em andamento. {mod}+R reconecta na hora."""),
+Reconectar automaticamente, no menu Conexão, vem ligado: se a conexão cair, o programa tenta de novo em 10, 30 e 60 segundos e, se nenhuma der certo, para de tentar. Ele não reconecta quando você sai do jogo (quit ou sair) ou escolhe Desconectar. Desconectar também cancela uma reconexão em andamento. {mod}+R reconecta na hora."""),
 
     ("speech", "Fala", """\
 {mod}+Shift+F, ou o asterisco do teclado numérico, liga e desliga a fala do texto do jogo.
@@ -194,7 +194,7 @@ Vamos fazer a tecla F5 olhar em volta.
 
 1. Abra o menu Scripts e escolha Keys.
 2. Aperte {mod}+N para criar uma nova.
-3. O cursor já está no campo "Aperte a tecla". Aperte F5. No Mac, pode ser preciso segurar a tecla fn junto.
+3. O cursor já está no campo "Aperte a tecla". Aperte F5. No macOS, pode ser preciso segurar a tecla fn junto.
 4. Aperte Tab até "Enviar estes comandos (um por linha)" e escreva: olhar
 5. Salve.
 
@@ -427,6 +427,7 @@ Seta para cima ou para baixo: comandos anteriores.
 Tab: alterna entre o texto do jogo e a linha de comando.
 Ctrl: cala a fala.
 {mod}+Shift+F: liga e desliga a fala.
+{mod}+Shift+P: para de falar na hora.
 {alt}+1 a {alt}+9: relê as últimas linhas.
 {mod}+Shift+Seta para cima ou para baixo: fala mais rápida ou mais lenta.
 {mod}+Shift+V: tipos de voz.
@@ -460,7 +461,7 @@ Ignorar linhas em branco vem ligado: as linhas vazias não aparecem, e o leitor 
 
 Se os acentos aparecerem trocados, mude a codificação.
 
-O idioma (Português, Español ou English) fica em Preferências, no menu Início (no Mac, no menu MUD4all)."""),
+O idioma (Português, Español ou English) fica em Preferências, no menu Início (no macOS, no menu MUD4all)."""),
 
     ("problems", "Se algo der errado", """\
 O programa não fala: veja se a fala está ligada ({mod}+Shift+F) e experimente outro motor no menu Fala. No macOS, para falar pelo VoiceOver, abra o Utilitário do VoiceOver e permita que ele seja controlado com AppleScript.

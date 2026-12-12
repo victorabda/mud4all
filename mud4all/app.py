@@ -380,7 +380,7 @@ class MainFrame(wx.Frame):
     def _build_menu(self) -> None:
         bar = wx.MenuBar()
         mac = sys.platform == "darwin"
-        # Preferências e Sair: no Windows e no Linux ficam no menu Início. No Mac, o lugar deles é o
+        # Preferências e Sair: no Windows e no Linux ficam no menu Início. No macOS, o lugar deles é o
         # menu do app (MUD4all, ao lado da maçã), para onde o wx os leva sozinho, de onde quer que estejam.
         if not mac:
             start = wx.Menu()
@@ -398,6 +398,9 @@ class MainFrame(wx.Frame):
         self.item_auto_reconnect = self._menu_item(
             m, _("Reconectar &automaticamente"), self._toggle_auto_reconnect, wx.ITEM_CHECK,
             bool(self.config.ui.get("auto_reconnect", True)))
+        # Só vale para uma conexão rápida: o mundo ainda não está salvo.
+        self.item_save_world = m.Append(wx.ID_ANY, _("&Salvar mundo..."))
+        self.item_save_world.Enable(False)
         if mac:
             item_prefs = m.Append(wx.ID_PREFERENCES, _("&Preferências...\tCtrl+,"))
             item_quit = m.Append(wx.ID_EXIT, _("&Sair\tCtrl+Q"))
@@ -481,7 +484,7 @@ class MainFrame(wx.Frame):
             help_menu, _("A&visar sobre versão nova ao abrir"), self._toggle_check_updates, wx.ITEM_CHECK,
             bool(self.config.ui.get("check_updates", True)))
         help_menu.AppendSeparator()
-        # Sobre é sempre o último item da Ajuda. No Mac há também o do menu do app: o item com
+        # Sobre é sempre o último item da Ajuda. No macOS há também o do menu do app: o item com
         # wx.ID_ABOUT é levado para lá, e por isso o da Ajuda usa outro número.
         if mac:
             app_about = help_menu.Append(wx.ID_ABOUT, _("Sobre o {app}").format(app=app_name()))
@@ -494,6 +497,7 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_MENU, lambda e: self._quick_connect(), item_quick)
         self.Bind(wx.EVT_MENU, lambda e: self._reconnect(), self.item_reconnect)
         self.Bind(wx.EVT_MENU, lambda e: self._disconnect(), item_disc)
+        self.Bind(wx.EVT_MENU, lambda e: self._save_world(), self.item_save_world)
         self.Bind(wx.EVT_MENU, lambda e: self.Close(), item_quit)
         self.Bind(wx.EVT_MENU, lambda e: self._preferences(), item_prefs)
         self._fill_speech_menu()
@@ -605,7 +609,7 @@ class MainFrame(wx.Frame):
         self._focus_entry()
 
     def _word_key(self, event) -> bool:
-        """Ctrl+Espaço completa e Ctrl+Shift+Espaço guarda a palavra (no Mac, com Option)."""
+        """Ctrl+Espaço completa e Ctrl+Shift+Espaço guarda a palavra (no macOS, com Option)."""
         s = self.session
         if sys.platform == "darwin":  # Cmd+Espaço é do Spotlight
             held = event.AltDown() and not (event.CmdDown() or event.RawControlDown())
@@ -899,6 +903,11 @@ class MainFrame(wx.Frame):
         self._announce(_("Comandos de script digitados ligados.") if on
                        else _("Comandos de script digitados desligados: o que você digita vai direto ao MUD."))
 
+    def _stop_speaking(self) -> None:
+        """Cala a fala na hora e esvazia a fila. Só avisa na barra de status, para não falar de novo."""
+        self.speech.silence()
+        self.SetStatusText(_("Fala parada."))
+
     def stop_scripts(self) -> None:
         """Para alarmes, esperas, #gagon e a fila de envio dos scripts, em todas as abas."""
         for s in self.sessions:
@@ -1011,6 +1020,7 @@ class MainFrame(wx.Frame):
         s = self.session
         has_world = bool(s and s.host)
         self.item_reconnect.Enable(has_world)
+        self.item_save_world.Enable(has_world and s.saved_world is None)
         self.item_log.Enable(has_world)
         self.item_log.Check(has_world and s.logging_on)
         self.item_world_logs.Enable(has_world)
@@ -1028,6 +1038,8 @@ class MainFrame(wx.Frame):
         menu = self.speech_menu
         for item in list(menu.GetMenuItems()):
             menu.DestroyItem(item)
+        self._menu_item(menu, _("Parar de &falar agora\tCtrl+Shift+P"), self._stop_speaking)
+        menu.AppendSeparator()
         st = self.speech.settings
 
         w = self._speech_world() if hasattr(self, "notebook") else None
@@ -1051,11 +1063,14 @@ class MainFrame(wx.Frame):
 
         self._menu_engines = self.speech.engines()
         engines = ["auto"] + self._menu_engines
+        chosen = st.get("engine", "auto")
+        if chosen not in engines:
+            chosen = "auto"  # motor que não está aberto: o programa usa o automático
         sub = wx.Menu()
         for name in engines:
             label = _("Automático") if name == "auto" else _(engine_label(name))
             self._menu_item(sub, label, lambda n=name: self._set_speech(engine=n),
-                            wx.ITEM_RADIO, st.get("engine", "auto") == name)
+                            wx.ITEM_RADIO, chosen == name)
         menu.AppendSubMenu(sub, _("&Motor de fala"))
 
         voices = self.speech.voices()
@@ -1206,7 +1221,11 @@ class MainFrame(wx.Frame):
         self.speech.speak(_("Cores ligadas") if on else _("Cores desligadas"), interrupt=True)
 
     def _set_speech(self, **changes) -> None:
+        old_outputs = self.speech.outputs()
+        engine_changed = "engine" in changes and changes["engine"] != self.speech.settings.get("engine")
         self.speech.settings.update(changes)
+        if engine_changed:
+            self.speech.stop_outputs(old_outputs)  # o motor antigo não continua falando o que já recebeu
         self.speech.apply_settings()
         self._save_speech()
         self.speech.speak(_("Olá! Esta é a voz que vai ler o MUD."), interrupt=True)
@@ -1289,6 +1308,7 @@ class MainFrame(wx.Frame):
             if dlg.ShowModal() == wx.ID_OK and dlg.selected:
                 world = dlg.selected
                 self._connect(world.host, world.port, world)
+        self.update_menu_state()  # um mundo excluído ou criado ali muda o "Salvar mundo"
         self._focus_entry()
 
     def world_renamed(self, old_name: str, world: World) -> None:
@@ -1316,6 +1336,29 @@ class MainFrame(wx.Frame):
             if dlg.ShowModal() == wx.ID_OK:
                 w = dlg.world()
                 self._connect(w.host, w.port, w)
+        self._focus_entry()
+
+    def _save_world(self) -> None:
+        """Salva o mundo de uma conexão rápida: abre o formulário já preenchido, para conferir e confirmar."""
+        s = self.session
+        if s is None or not s.host or s.saved_world is not None:
+            return
+        world = s.world or World("", s.host, s.port)
+        draft = World(world.name or s.host, s.host, s.port, world.character, list(world.commands), world.password,
+                      world.name_prompt, world.login_delay, server_sounds=world.server_sounds,
+                      download_sounds=world.download_sounds)
+        with WorldDialog(self, draft) as dlg:
+            if dlg.ShowModal() == wx.ID_OK:
+                new = dlg.world()
+                self.worlds.put(new)
+                for tab in self.sessions:
+                    if tab.saved_world is None and (tab.host, tab.port) == (new.host, new.port):
+                        tab.world = new
+                        tab.load_scripts()
+                        self.update_tab(tab)
+                self.world_saved(new)
+                self.speech.speak(_("Mundo {name} salvo.").format(name=new.name), interrupt=True)
+        self.update_menu_state()
         self._focus_entry()
 
     def _connect(self, host: str, port: int, world: World | None = None) -> None:
@@ -1415,7 +1458,7 @@ class MainFrame(wx.Frame):
             self._speak_recent(key - ord("0"))
             return
         elif event.CmdDown() and not event.AltDown() and key == ord("G"):
-            # Cmd+G, o atalho de "buscar de novo" do Mac, onde as teclas F pedem fn.
+            # Cmd+G, o atalho de "buscar de novo" do macOS, onde as teclas F pedem fn.
             self._search_again(older=not event.ShiftDown())
             return
         elif (event.AltDown() and not (event.ControlDown() or event.RawControlDown() or event.ShiftDown())
@@ -1438,8 +1481,11 @@ class MainFrame(wx.Frame):
         event.Skip()
 
     def _choose_voice(self) -> None:
+        old_outputs = self.speech.outputs()
         with VoiceTypesDialog(self, self.speech) as dlg:
             if dlg.ShowModal() == wx.ID_OK:
+                if self.speech.outputs() != old_outputs:
+                    self.speech.stop_outputs(old_outputs)  # troca de motor: o antigo para de falar
                 self._save_speech()
                 self._fill_speech_menu()
                 self.speech.speak(_("Vozes salvas."), interrupt=True)
@@ -1520,6 +1566,7 @@ class MainFrame(wx.Frame):
         self._closing = True
         self.vip.save_variables(force=True)
         self.speech_timer.Stop()
+        self.speech.close()  # a voz não continua depois de o programa fechar
         self.sound.close()
         if getattr(self, "_dock_icon", None) is not None:
             self._dock_icon.Destroy()

@@ -401,9 +401,10 @@ For sounds:
 
 ### How to recognize MUD4all
 
-- **TTYPE:** send `IAC DO TTYPE` and ask three times. The answers are `MUD4ALL`, `XTERM-256COLOR` and `MTTS 13`
+- **TTYPE:** send `IAC DO TTYPE` and ask three times. The answers are the client name (below), `XTERM-256COLOR` and `MTTS 13`
   (ANSI, UTF-8 and 256 colors).
-- **GMCP** (option 201): MUD4all sends `Core.Hello {"client": "mud4all", "version": "..."}` and
+  The client name tells the build: `MUD4ALL-WIN`, `MUD4ALL-WIN-LEGACY`, `MUD4ALL-WIN-LEGACY-32`, `MUD4ALL-MACOS`, `MUD4ALL-MACOS-INTEL`, `MUD4ALL-LINUX`, `MUD4ALL-LINUX-ARM` (just `MUD4ALL` on other systems). To recognize MUD4all, compare the beginning, `MUD4ALL`.
+- **GMCP** (option 201): MUD4all sends `Core.Hello {"client": "MUD4ALL-WIN", "version": "..."}` and
   `Core.Supports.Set` with `Char`, `Char.Vitals`, `Char.Status`, `Room` and `Comm.Channel`. Today, apart from
   sounds, this data is only stored: keep sending the information as text too.
 
@@ -529,16 +530,37 @@ the translation along with the new text.
 
 The [installers.yml](../.github/workflows/installers.yml) workflow builds all of them on GitHub. Run it in
 **Actions > Instaladores > Run workflow** and download the result from the run page, which shows the name, size and
-SHA256 of each one. When you push a tag such as `v0.1.0`, it also creates a draft in Releases with all of them.
+SHA256 of each one. When you push a tag such as `v0.2.0`, it also creates a draft in Releases with all of them.
 
 | For | File | How it is built | Status |
 | --- | --- | --- | --- |
-| Windows 10 and 11 | `MUD4all-Setup-<version>.exe` | PyInstaller 6 and Inno Setup, Python 3.13 | Tested |
-| Windows 7 and 8 | `...-Windows7-8.exe` | PyInstaller 5, Python 3.8 | Experimental |
-| 32-bit Windows | `...-Windows-32bits.exe` | PyInstaller 5, 32-bit Python 3.8 | Experimental |
-| macOS Apple Silicon | `MUD4all-<version>-macOS-AppleSilicon.dmg` | PyInstaller 6, local signature | Tested |
+| Windows 10 and 11 | `MUD4all-<version>-Win.exe` | PyInstaller 6 and Inno Setup, Python 3.13 | Tested |
+| Windows 7 and 8 | `...-Win-Legacy.exe` | PyInstaller 5, Python 3.8 | Experimental |
+| 32-bit Windows | `...-Win-Legacy-32.exe` | PyInstaller 5, 32-bit Python 3.8 | Experimental |
+| macOS Apple Silicon | `MUD4all-<version>-macOS.dmg` | PyInstaller 6, local signature | Tested |
 | macOS Intel | `MUD4all-<version>-macOS-Intel.dmg` | PyInstaller 6, local signature | Experimental |
-| Debian 12, Ubuntu 24.04+ | `mud4all_<version>_amd64.deb` and `..._arm64.deb` | Source plus the libraries the distribution lacks | Tested |
+| Debian 12, Ubuntu 24.04+ | `MUD4all-<version>-Linux.deb` and `...-Linux-ARM.deb` | Source plus the libraries the distribution lacks | Tested |
+| Fedora | `MUD4all-<version>-Linux.rpm`, `...-Linux-ARM.rpm` | Source plus the libraries the distribution lacks | Experimental |
+| Linux (x86_64) | `MUD4all-<version>-Linux.AppImage` | PyInstaller on Ubuntu 20.04 | Experimental |
+| Arch (AUR) | `PKGBUILD` | `packaging/build_aur.py` | Experimental |
+
+**Fedora, AppImage and AUR** (experimental): the `.rpm` is built on Fedora and the AppImage on Ubuntu 20.04, the
+oldest base with a ready-made wxPython 4.2:
+
+```bash
+python3 packaging/build_rpm.py
+```
+
+```bash
+docker run --rm --platform linux/amd64 -v "$PWD":/src -w /src ubuntu:20.04 sh packaging/appimage.sh
+```
+
+For the AUR, once the tag is on GitHub, run `python3 packaging/build_aur.py` (or download the workflow's
+`aur-pkgbuild` artifact, which also has `.SRCINFO`) and push `PKGBUILD` and `.SRCINFO` to
+`ssh://aur@aur.archlinux.org/mud4all.git`. You need an AUR account with your SSH key.
+
+`python3 packaging/check_linux.py mud4all` checks an installed package: the window opens and speech-dispatcher
+receives the MUD text. It does not replace testing with Orca.
 
 If an experimental one fails, the others are still published. Each must be built on its own system, in the project
 folder, with the project already [installed](#installing-from-source).

@@ -4,7 +4,7 @@
 ; Use packaging\build_windows.py, que gera o programa e passa a versão.
 
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.2.0"
 #endif
 
 #ifdef Legacy
@@ -14,12 +14,12 @@
 #endif
 
 #ifdef X86
-  #define FileSuffix "-Windows-32bits"
+  #define FileSuffix "Win-Legacy-32"
 #else
   #ifdef Legacy
-    #define FileSuffix "-Windows7-8"
+    #define FileSuffix "Win-Legacy"
   #else
-    #define FileSuffix ""
+    #define FileSuffix "Win"
   #endif
 #endif
 
@@ -42,7 +42,7 @@ LicenseFile=..\LICENSE
 SetupIconFile=..\mud4all\assets\icon.ico
 UninstallDisplayIcon={app}\MUD4all.exe
 OutputDir=..\dist
-OutputBaseFilename=MUD4all-Setup-{#AppVersion}{#FileSuffix}
+OutputBaseFilename=MUD4all-{#AppVersion}-{#FileSuffix}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

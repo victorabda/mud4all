@@ -3,12 +3,12 @@
 Uso, na pasta do projeto:
     .venv\\Scripts\\python packaging\\build_windows.py
 
-Resultado: dist\\MUD4all\\MUD4all.exe e dist\\MUD4all-Setup-<versão>.exe
+Resultado: dist\\MUD4all\\MUD4all.exe e dist\\MUD4all-<versão>-Win.exe
 
 Para Windows 7 e 8 (experimental), use um .venv com Python 3.8 e acrescente --legacy.
-O instalador sai como MUD4all-Setup-<versão>-Windows7-8.exe.
+O instalador sai como MUD4all-<versão>-Win-Legacy.exe.
 
-Com o Python 3.8 de 32 bits e --legacy, sai o MUD4all-Setup-<versão>-Windows-32bits.exe,
+Com o Python 3.8 de 32 bits e --legacy, sai o MUD4all-<versão>-Win-Legacy-32.exe,
 que atende o Windows de 32 bits do 7 ao 10.
 """
 
@@ -24,6 +24,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGING = ROOT / "packaging"
 ASSETS = ROOT / "mud4all" / "assets"
+sys.path.insert(0, str(ROOT))  # o mud4all.build dá o nome dos instaladores, também ao macOS e ao .deb
+
+from mud4all.build import build_key, installer_name  # noqa: E402
 
 
 def read_version() -> str:
@@ -85,13 +88,11 @@ def main() -> None:
     x86 = sys.maxsize < 2 ** 32  # Python de 32 bits gera um programa de 32 bits
     if x86 and not legacy:
         sys.exit("O instalador de 32 bits precisa do Python 3.8 de 32 bits e da opção --legacy.")
+    if not legacy and sys.version_info[:2] < (3, 9):
+        sys.exit("Com o Python 3.8, use a opção --legacy.")
     version = read_version()
-    if x86:
-        target, suffix = "Windows de 32 bits", "-Windows-32bits"
-    elif legacy:
-        target, suffix = "Windows 7 e 8", "-Windows7-8"
-    else:
-        target, suffix = "Windows 10 e 11", ""
+    target = "Windows de 32 bits" if x86 else "Windows 7 e 8" if legacy else "Windows 10 e 11"
+    name = installer_name(version, "exe", build_key())
     print(f"MUD4all {version} para {target}, com Python {sys.version.split()[0]}", flush=True)
     print("Etapa 1 de 2: gerando o programa com o PyInstaller...", flush=True)
     build_program()
@@ -109,7 +110,7 @@ def main() -> None:
     if x86:
         options.append("/DX86")
     subprocess.run([iscc, *options, str(PACKAGING / "mud4all.iss")], check=True)
-    print(f"Instalador criado em dist\\MUD4all-Setup-{version}{suffix}.exe")
+    print(f"Instalador criado em dist\\{name}")
 
 
 if __name__ == "__main__":

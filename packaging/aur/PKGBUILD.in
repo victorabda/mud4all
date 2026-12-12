@@ -1,0 +1,35 @@
+# Maintainer: Victor Augusto Borges Dias de Almeida <victorabda@users.noreply.github.com>
+# Gerado por packaging/build_aur.py. Não edite à mão: mude o packaging/aur/PKGBUILD.in no repositório.
+pkgname=mud4all
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="Cliente de MUD acessível para leitores de tela"
+arch=('x86_64' 'aarch64')
+url="https://github.com/victorabda/mud4all"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-wxpython' 'speech-dispatcher' 'python-cffi' 'python-platformdirs' 'xdg-utils')
+makedepends=('python-pip' 'python-setuptools' 'python-wheel')
+options=('!debug')
+# As bibliotecas que o Arch não tem vão junto, em /usr/lib/mud4all/vendor.
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+        "https://files.pythonhosted.org/packages/72/fb/28013ce9505037415cf30165a2c3a7d715751e701abd6d5eb4b79cd23366/accessible_output3-0.1.2.tar.gz"
+        "https://files.pythonhosted.org/packages/97/cb/dac60d530791146d52e2dab3a16531963d03899ea37eec77cc03ea8c281d/libloader-1.4.3-py3-none-any.whl"
+        "https://files.pythonhosted.org/packages/c9/9b/63c8c41e8660ee0d112952ecbc55499781903a8067d2de8815c14b7e5230/platform_utils-1.6.3-py3-none-any.whl"
+        "https://files.pythonhosted.org/packages/1b/8b/2da6a5df7be82ff56810bd90fb79ef3574b2ffd121caa168d3cba4498f9d/miniaudio-1.73.tar.gz")
+noextract=("accessible_output3-0.1.2.tar.gz" "libloader-1.4.3-py3-none-any.whl" "platform_utils-1.6.3-py3-none-any.whl" "miniaudio-1.73.tar.gz")
+sha256sums=('@SHA256@'
+            '938d31da990b0f82fc75bccd8b00f97b310c38467bf2dca18a4873a1d131f547'
+            '4cfd541496bed79a2b5f72c316e16312ce1dd72fab6ed837801aa5e53299d6da'
+            'e0be07c347d572100b4f4d746cbf4126f30f39f3079b02a824a4a6cfc6c9ec10'
+            '6652da7e60fabde24d4f3b56c062d4be5f3bfb626818c5a2877f2c782d6e2c4f')
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    python packaging/stage_linux.py "$pkgdir"
+
+    local vendor="$pkgdir/usr/lib/mud4all/vendor"
+    local pip=(python -m pip install --no-deps --no-index --no-build-isolation --no-compile --no-cache-dir)
+    "${pip[@]}" --target "$vendor/common" "$srcdir/accessible_output3-0.1.2.tar.gz" "$srcdir/libloader-1.4.3-py3-none-any.whl" "$srcdir/platform_utils-1.6.3-py3-none-any.whl"
+    # O miniaudio é compilado para o Python do sistema.
+    "${pip[@]}" --target "$vendor/$(python -c 'import sys; print("py%d%d" % sys.version_info[:2])')" "$srcdir/miniaudio-1.73.tar.gz"
+}

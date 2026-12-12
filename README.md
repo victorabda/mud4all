@@ -7,17 +7,20 @@
 **Cliente de MUD gratuito, feito para quem joga com leitor de tela.**
 Roda no Windows, no macOS e no Linux, em Português, Español e English, e dá para usar tudo pelo teclado.
 
-## Baixar a versão 0.1.0
+## Baixar a versão 0.2.0
 
 | Seu sistema | Instalador |
 | --- | --- |
-| Windows 10 e 11 (64 bits) | [Baixar para Windows 10 e 11](https://github.com/victorabda/mud4all/releases/download/v0.1.0/MUD4all-Setup-0.1.0.exe) |
-| Windows 7 e 8 (64 bits) | [Baixar para Windows 7 e 8](https://github.com/victorabda/mud4all/releases/download/v0.1.0/MUD4all-Setup-0.1.0-Windows7-8.exe) (experimental) |
-| Windows de 32 bits | [Baixar para Windows 32 bits](https://github.com/victorabda/mud4all/releases/download/v0.1.0/MUD4all-Setup-0.1.0-Windows-32bits.exe) (experimental) |
-| macOS com Apple Silicon (M1 ou mais novo) | [Baixar para Mac Apple Silicon](https://github.com/victorabda/mud4all/releases/download/v0.1.0/MUD4all-0.1.0-macOS-AppleSilicon.dmg) |
-| macOS com processador Intel | [Baixar para Mac Intel](https://github.com/victorabda/mud4all/releases/download/v0.1.0/MUD4all-0.1.0-macOS-Intel.dmg) (experimental) |
-| Debian e Ubuntu | [Baixar para Linux (.deb)](https://github.com/victorabda/mud4all/releases/download/v0.1.0/mud4all_0.1.0_amd64.deb) |
-| Debian e Ubuntu em ARM | [Baixar para Linux ARM (.deb)](https://github.com/victorabda/mud4all/releases/download/v0.1.0/mud4all_0.1.0_arm64.deb) |
+| Windows 10 e 11 (64 bits) | [Baixar para Windows 10 e 11](https://github.com/victorabda/mud4all/releases/download/v0.2.0/MUD4all-0.2.0-Win.exe) |
+| Windows 7 e 8 (64 bits) | [Baixar para Windows 7 e 8](https://github.com/victorabda/mud4all/releases/download/v0.2.0/MUD4all-0.2.0-Win-Legacy.exe) (experimental) |
+| Windows de 32 bits | [Baixar para Windows 32 bits](https://github.com/victorabda/mud4all/releases/download/v0.2.0/MUD4all-0.2.0-Win-Legacy-32.exe) (experimental) |
+| macOS com Apple Silicon (M1 ou mais novo) | [Baixar para macOS Apple Silicon](https://github.com/victorabda/mud4all/releases/download/v0.2.0/MUD4all-0.2.0-macOS.dmg) |
+| macOS com processador Intel | [Baixar para macOS Intel](https://github.com/victorabda/mud4all/releases/download/v0.2.0/MUD4all-0.2.0-macOS-Intel.dmg) (experimental) |
+| Debian e Ubuntu | [Baixar para Linux (.deb)](https://github.com/victorabda/mud4all/releases/download/v0.2.0/MUD4all-0.2.0-Linux.deb) |
+| Debian e Ubuntu em ARM | [Baixar para Linux ARM (.deb)](https://github.com/victorabda/mud4all/releases/download/v0.2.0/MUD4all-0.2.0-Linux-ARM.deb) |
+| Fedora | [Baixar para Fedora (.rpm)](https://github.com/victorabda/mud4all/releases/download/v0.2.0/MUD4all-0.2.0-Linux.rpm) (experimental) |
+| Fedora em ARM | [Baixar para Fedora ARM (.rpm)](https://github.com/victorabda/mud4all/releases/download/v0.2.0/MUD4all-0.2.0-Linux-ARM.rpm) (experimental) |
+| Outras distribuições | [Baixar para Linux (AppImage)](https://github.com/victorabda/mud4all/releases/download/v0.2.0/MUD4all-0.2.0-Linux.AppImage) (experimental) |
 
 Os marcados como experimentais foram pouco testados. Veja [como instalar](#instalação) ou
 [todas as versões](https://github.com/victorabda/mud4all/releases).
@@ -78,6 +81,8 @@ Baixe o **instalador** do seu sistema.
 | macOS com Apple Silicon (M1 ou mais novo) | [macOS](#macos-com-o-instalador) |
 | macOS com processador Intel | [macOS](#macos-com-o-instalador) (experimental) |
 | Debian 12, Ubuntu 24.04 ou mais novos | [Pacote deb](#linux-com-o-pacote-deb) |
+| Fedora | [Pacote rpm](#linux-com-o-pacote-rpm-fedora) (experimental) |
+| Outras distribuições de Linux | [AppImage](#linux-com-o-appimage) (experimental) |
 
 "Experimental" quer dizer que o instalador é novo e foi pouco testado. Se algo falhar,
 [conte o que aconteceu](https://github.com/victorabda/mud4all/issues).
@@ -90,7 +95,7 @@ Em outras distribuições Linux, ou para rodar o código, veja como
 Para Windows 10 ou 11 de 64 bits.
 
 1. Abra a [página da versão mais recente](https://github.com/victorabda/mud4all/releases/latest) e, em
-   **Assets**, baixe o arquivo `MUD4all-Setup-` seguido só do número da versão, como `MUD4all-Setup-0.1.0.exe`.
+   **Assets**, baixe o arquivo terminado em `-Win.exe`, como `MUD4all-0.2.0-Win.exe`.
 2. Abra o arquivo baixado.
 3. Se o Windows mostrar "O Windows protegeu o computador", escolha **Mais informações** e depois
    **Executar assim mesmo**. O aviso aparece porque o instalador ainda não tem assinatura digital. Baixe o
@@ -113,8 +118,8 @@ continuam na [pasta dos seus arquivos](#onde-ficam-seus-arquivos).
 
 Experimental. Na [página da versão mais recente](https://github.com/victorabda/mud4all/releases/latest), em **Assets**, escolha:
 
-- Windows 7 ou 8 de 64 bits: o arquivo terminado em `-Windows7-8.exe`.
-- Windows de 32 bits (7, 8 ou 10): o arquivo terminado em `-Windows-32bits.exe`.
+- Windows 7 ou 8 de 64 bits: o arquivo terminado em `-Win-Legacy.exe`.
+- Windows de 32 bits (7, 8 ou 10): o arquivo terminado em `-Win-Legacy-32.exe`.
 
 Depois siga os passos do [Windows com o instalador](#windows-com-o-instalador). No Windows 7, instale antes as
 atualizações KB2533623 e KB2999226. Quem usa o NVDA no Windows 7 precisa de uma versão anterior à 2024.1.
@@ -125,7 +130,7 @@ Há um arquivo para cada processador; o de Intel é experimental. Para saber o s
 se o chip for Apple (M1 ou mais novo), é Apple Silicon; se o processador for Intel, é Intel.
 
 1. Na [página da versão mais recente](https://github.com/victorabda/mud4all/releases/latest), em **Assets**, baixe o arquivo terminado em
-   `-macOS-AppleSilicon.dmg` ou `-macOS-Intel.dmg`.
+   `-macOS.dmg` ou `-macOS-Intel.dmg`.
 2. Abra o arquivo e arraste o MUD4all para a pasta **Aplicativos**.
 3. Abra o MUD4all. O macOS vai avisar que não pôde verificar o programa, porque ele não tem assinatura da Apple.
    Feche o aviso.
@@ -142,14 +147,14 @@ Teclado.
 ### Linux com o pacote deb
 
 Para Debian 12, Ubuntu 24.04 ou mais novos (e derivados), de 64 bits. Há um arquivo para cada processador: o
-terminado em `amd64.deb` é para Intel e AMD; o terminado em `arm64.deb`, para ARM. O comando
+terminado em `-Linux.deb` é para Intel e AMD (`amd64`); o terminado em `-Linux-ARM.deb`, para ARM (`arm64`). O comando
 `dpkg --print-architecture` diz qual é o seu.
 
 1. Na [página da versão mais recente](https://github.com/victorabda/mud4all/releases/latest), em **Assets**, baixe o arquivo terminado em `.deb`.
 2. No terminal, entre na pasta onde ele foi baixado e rode:
 
 ```bash
-sudo apt install ./mud4all_*.deb
+sudo apt install ./MUD4all-*.deb
 ```
 
 3. Abra o MUD4all pelo menu de aplicativos, ou digite `mud4all` no terminal.
@@ -165,6 +170,34 @@ O `apt` instala junto o que falta, inclusive a fala. **Atualizar:** instale o `.
 sudo apt remove mud4all
 ```
 
+### Linux com o pacote rpm (Fedora)
+
+Experimental: a fala ainda não foi testada num Fedora de verdade. Baixe o arquivo terminado em `-Linux.rpm` (Intel e AMD) ou `-Linux-ARM.rpm` (ARM) e, na pasta dele, rode:
+
+```bash
+sudo dnf install ./MUD4all-*.rpm
+```
+
+**Atualizar:** instale o `.rpm` novo do mesmo jeito. **Desinstalar:**
+
+```bash
+sudo dnf remove mud4all
+```
+
+### Linux com o AppImage
+
+Experimental, só para Intel e AMD. É um arquivo único que roda sem instalar, para distribuições sem pacote próprio. Ele usa o GTK 3 e o speech-dispatcher do seu sistema. Baixe o arquivo terminado em `.AppImage` e, na pasta dele, rode:
+
+```bash
+chmod +x MUD4all-*.AppImage
+```
+
+```bash
+./MUD4all-*.AppImage
+```
+
+Para apagar, é só excluir o arquivo. Se ele reclamar do FUSE, rode com `--appimage-extract-and-run`.
+
 ### Se algo der errado
 
 | O que acontece | O que fazer |
@@ -175,7 +208,7 @@ sudo apt remove mud4all
 ## Primeiros passos
 
 1. Abra o programa: pelo menu Iniciar, se usou o instalador, ou como mostrado na [instalação pelo código](docs/README-devs.md#instalar-pelo-código-fonte).
-2. Abra **Conexão > Mundos** (Ctrl+Shift+C; no Mac, Cmd+Shift+C).
+2. Abra **Conexão > Mundos** (Ctrl+Shift+C; no macOS, Cmd+Shift+C).
 3. A lista já vem com o TormentaMUD. Escolha o mundo e aperte **Conectar**.
 4. Digite os comandos na linha de baixo e aperte Enter. Use Tab para ir até o texto do jogo e voltar.
 5. Para calar a fala na hora, aperte Ctrl.
@@ -187,7 +220,8 @@ sudo apt remove mud4all
 Em **Conexão > Mundos** você cria, edita, exclui e conecta mundos. Cada mundo tem nome, endereço e porta e,
 se você quiser, personagem, senha, o texto que o MUD usa para pedir o nome, uma espera antes do login e
 comandos para enviar depois de entrar. Com "Definir como padrão", o mundo conecta sozinho quando o programa
-abre. Para uma conexão sem salvar, use **Conexão rápida** (Cmd/Ctrl+Shift+R).
+abre. Para uma conexão sem salvar, use **Conexão rápida** (Cmd/Ctrl+Shift+R). Se gostar do mundo, **Conexão > Salvar
+mundo** abre o formulário já preenchido para você conferir e salvar.
 
 O login automático espera o MUD pedir o nome, envia a senha quando ele pede (ou quando o servidor desliga o
 eco), e manda os comandos 2 segundos depois.
@@ -196,8 +230,8 @@ eco), e manda os comandos 2 segundos depois.
 
 ### Reconexão automática
 
-**Conexão > Reconectar automaticamente** vem ligado. Se a conexão cair, o MUD4all avisa e tenta de novo em 3, 10, 30
-e 60 segundos (mais uma vez depois de outros 60). Com o login salvo no mundo, ele entra sozinho.
+**Conexão > Reconectar automaticamente** vem ligado. Se a conexão cair, o MUD4all avisa e tenta de novo em 10, 30
+e 60 segundos e, se nenhuma der certo, para de tentar. Com o login salvo no mundo, ele entra sozinho.
 
 Ele não reconecta quando você escolhe **Desconectar** ou sai do jogo com `quit`, `sair`, `salir`, `logout` ou a
 opção `0` do menu. **Desconectar** também cancela uma reconexão em andamento.
@@ -220,9 +254,10 @@ número, o nome e se o mundo está conectado.
 
 ### Fala
 
+- **Fala > Parar de falar agora** (Cmd/Ctrl+Shift+P) cala a voz e esvazia a fila. Apertar só Ctrl também cala.
 - **Fala > Fala do MUD ligada/desligada** (Numpad * ou Cmd/Ctrl+Shift+F) liga e desliga a leitura do texto
   do MUD.
-- **Reler as últimas linhas:** Alt+1 (no Mac, Option+1) fala a última linha recebida, Alt+2 a penúltima, até
+- **Reler as últimas linhas:** Alt+1 (no macOS, Option+1) fala a última linha recebida, Alt+2 a penúltima, até
   Alt+9. Vale para a aba atual, mesmo com a fala do MUD desligada.
 - **Motor de fala, Voz e Velocidade** ajustam a voz do texto do MUD. As vozes aparecem separadas em
   Português, Inglês e Espanhol, com até 20 vozes em cada.
@@ -233,7 +268,7 @@ número, o nome e se o mundo está conectado.
   começar, aumente. Desligar a fala do MUD (Cmd+Shift+F ou o * do teclado numérico) cala na hora.
 - Para o MUD4all falar pelo VoiceOver, marque **Utilitário VoiceOver > Geral > Permitir que o VoiceOver seja
   controlado com AppleScript**. Sem isso, o MUD4all avisa numa janela.
-- **Ler prompt** decide se o prompt marcado pelo MUD é lido.
+- **Ler prompt** decide se o prompt marcado pelo MUD é lido. Só o texto que o MUD termina com EOR ou GA conta como prompt; o resto é lido normalmente, mesmo sem quebra de linha.
 - **Linhas silenciadas** recebe padrões como `* acena para você.`, com a ação "Não falar" ou "Não falar nem
   mostrar". Curingas: `*` qualquer texto, `?` um caractere, `#` um dígito, `%` uma letra, `[abc]` e `[!abc]`.
 - O **motor de fala** vale para o programa todo. Se o leitor escolhido não estiver aberto, o MUD4all usa o
@@ -324,7 +359,7 @@ No menu **Sons**:
 | --- | --- |
 | Silenciar os sons | |
 | Volume dos efeitos | |
-| Volume da música (começa em 50%, para não cobrir a fala) | Alt+PageUp e Alt+PageDown (no Mac, Option) |
+| Volume da música (começa em 50%, para não cobrir a fala) | Alt+PageUp e Alt+PageDown (no macOS, Option) |
 | Parar a música | Ctrl+Shift+M |
 | Parar os sons | Ctrl+Shift+S |
 | Tocar sons das abas em segundo plano | |
@@ -391,7 +426,7 @@ Uma key envia comandos quando você aperta uma tecla.
 
 1. Abra **Scripts > Keys** e escolha **Novo**.
 2. No campo **Aperte a tecla**, que já vem com o cursor, aperte a tecla ou a combinação. `Tab` passa para o
-   próximo campo. Se preferir, escolha a tecla na lista. No Mac, as teclas F podem pedir a tecla `fn` junto.
+   próximo campo. Se preferir, escolha a tecla na lista. No macOS, as teclas F podem pedir a tecla `fn` junto.
 3. Escreva os comandos, um por linha, e salve.
 
 Teclas de função e do teclado numérico funcionam sozinhas; letras, números e setas precisam de Ctrl ou Alt.
@@ -400,13 +435,13 @@ responder, escolha outra.
 
 ### Completar palavras
 
-Digite o começo de uma palavra e aperte **Ctrl+Espaço** (no Mac, **Option+Espaço**). Se o jogo falou de um
+Digite o começo de uma palavra e aperte **Ctrl+Espaço** (no macOS, **Option+Espaço**). Se o jogo falou de um
 Garmok, `matar ga` vira `matar Garmok`, e o programa fala a palavra. Aperte de novo para a próxima; depois da
 última, volta o que você tinha digitado.
 
 - A busca começa pelas palavras que você guardou e depois olha o texto do jogo, do mais novo para o mais antigo.
 - Acentos e maiúsculas não importam: `pocao` acha `poção`.
-- **Ctrl+Shift+Espaço** (no Mac, Option+Shift+Espaço) guarda a palavra do cursor, na saída ou na linha de
+- **Ctrl+Shift+Espaço** (no macOS, Option+Shift+Espaço) guarda a palavra do cursor, na saída ou na linha de
   comando. Para guardar uma frase, selecione-a antes.
 - **Scripts > Palavras guardadas** mostra a lista de cada mundo, para adicionar, mudar e apagar.
 
@@ -460,7 +495,7 @@ A senha do mundo não é gravada. Linhas silenciadas com "Não falar nem mostrar
 ### Buscar na tela
 
 **Ctrl+F** pergunta o que procurar e leva o cursor da saída até a linha mais recente com aquele texto, que é
-falada. **F3** continua para cima e **Shift+F3** volta para baixo (no Mac, Cmd+G e Cmd+Shift+G, sem precisar
+falada. **F3** continua para cima e **Shift+F3** volta para baixo (no macOS, Cmd+G e Cmd+Shift+G, sem precisar
 da tecla `fn`). Maiúsculas e acentos não fazem diferença: `voce` acha "Você". Os três também estão no menu
 Logs (**Buscar na tela**, **Buscar anterior** e **Buscar seguinte**). **Tab** volta para a linha de comando.
 
@@ -468,7 +503,7 @@ Logs (**Buscar na tela**, **Buscar anterior** e **Buscar seguinte**). **Tab** vo
 
 - **Codificação:** Automático (padrão), ISO-8859-1 ou UTF-8. Vale na hora, mesmo conectado.
 - **Cores do MUD:** desligadas por padrão.
-- **Fonte:** a padrão (Consolas no Windows, Andale Mono no macOS, a do sistema no Linux) ou uma das fontes monoespaçadas instaladas. Vale para todas as abas e mundos.
+- **Fonte:** a padrão (Consolas no Windows, Andale Mono no macOS, Monospace no Linux) ou uma das fontes monoespaçadas instaladas. Vale para todas as abas e mundos.
 - **Tamanho do texto:** Padrão (12 pontos), Aumentar (Cmd/Ctrl +) ou Diminuir (Cmd/Ctrl -), de 10 a 24 pontos.
   Vale para todas as abas e mundos.
 - **Tema:** Escuro (padrão) ou Claro.
@@ -479,7 +514,7 @@ Logs (**Buscar na tela**, **Buscar anterior** e **Buscar seguinte**). **Tab** vo
 
 ### Idioma
 
-Em **Preferências** (no Mac, no menu MUD4all, com Cmd+vírgula; no Windows e no Linux, no menu Início) você
+Em **Preferências** (no macOS, no menu MUD4all, com Cmd+vírgula; no Windows e no Linux, no menu Início) você
 escolhe Português, Español, English ou Automático, que segue o idioma do sistema. Os menus mudam na hora.
 A mesma janela tem o tamanho do texto e a opção de desligar o atalho `*` do teclado numérico.
 Os menus do próprio macOS (Window, Hide, Quit) mudam ao reabrir o programa.
@@ -496,7 +531,8 @@ No macOS, onde está Ctrl use Cmd.
 | Tab ou Shift+Tab | Alterna entre a saída e a linha de comando |
 | Ctrl | Cala a fala |
 | Numpad * ou Ctrl+Shift+F | Liga e desliga a fala do texto do MUD |
-| Alt+1 a Alt+9 (no Mac, Option) | Fala de novo uma linha recebida: 1 é a última, 2 a penúltima, até a nona |
+| Ctrl+Shift+P | Para de falar na hora |
+| Alt+1 a Alt+9 (no macOS, Option) | Fala de novo uma linha recebida: 1 é a última, 2 a penúltima, até a nona |
 | Ctrl+Shift+Seta para cima / para baixo | Fala mais rápida / mais lenta |
 | Ctrl+Shift+V | Tipos de voz |
 | Ctrl+Shift+C | Mundos |
@@ -511,15 +547,30 @@ No macOS, onde está Ctrl use Cmd.
 | Shift+F3 ou Ctrl+Shift+G | Acha a ocorrência seguinte (mais abaixo) |
 | Ctrl+Shift+T | Liga e desliga os triggers |
 | Ctrl+T | Novo trigger com a última linha recebida |
-| Ctrl+Espaço (no Mac, Option) | Completa a palavra |
-| Ctrl+Shift+Espaço (no Mac, Option+Shift) | Guarda a palavra do cursor |
+| Ctrl+Espaço (no macOS, Option) | Completa a palavra |
+| Ctrl+Shift+Espaço (no macOS, Option+Shift) | Guarda a palavra do cursor |
 | Ctrl+Shift+X | Para os scripts do VipMud (alarmes, esperas e envio) e a caminhada |
 | Ctrl+Shift+M | Para a música |
 | Ctrl+Shift+S | Para todos os sons |
-| Alt+PageUp / Alt+PageDown (no Mac, Option) | Música mais alta / mais baixa |
+| Alt+PageUp / Alt+PageDown (no macOS, Option) | Música mais alta / mais baixa |
 | Ctrl + e Ctrl - | Aumenta e diminui o texto |
 | Ctrl+vírgula | Preferências (macOS) |
 | Ctrl+Q | Sair |
+
+## O que o MUD sabe sobre o seu programa
+
+Ao conectar, o MUD4all diz ao MUD o nome do cliente, que inclui o sistema e o processador (o MUD com GMCP
+também recebe a versão). O **Sobre** mostra qual é a sua.
+
+| Sistema | Nome enviado |
+| --- | --- |
+| Windows 10 e 11 | `MUD4ALL-WIN` |
+| Windows 7 e 8 | `MUD4ALL-WIN-LEGACY` |
+| Windows de 32 bits | `MUD4ALL-WIN-LEGACY-32` |
+| macOS Apple Silicon | `MUD4ALL-MACOS` |
+| macOS Intel | `MUD4ALL-MACOS-INTEL` |
+| Linux | `MUD4ALL-LINUX` |
+| Linux ARM | `MUD4ALL-LINUX-ARM` |
 
 ## Modo terminal
 
@@ -529,7 +580,7 @@ Para jogar no console do Linux ou por SSH, sem janela, entre na pasta do MUD4all
 python3 -m mud4all --terminal
 ```
 
-Digite `/ajuda` para ver os comandos. O texto do jogo sai linha a linha, para o leitor de tela do terminal
+A lista de comandos já aparece ao abrir; `/ajuda` mostra de novo. O texto do jogo sai linha a linha, para o leitor de tela do terminal
 ler. Mais detalhes no [README-devs.md](docs/README-devs.md#modo-terminal).
 
 ## Onde ficam seus arquivos

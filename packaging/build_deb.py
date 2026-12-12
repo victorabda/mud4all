@@ -4,7 +4,7 @@ Uso, num Linux com dpkg-deb e internet:
     python3 packaging/build_deb.py
     python3 packaging/build_deb.py --arch arm64
 
-Resultado: dist/mud4all_<versão>_<arquitetura>.deb. Sem --arch, a da máquina em que roda.
+Resultado: dist/MUD4all-<versão>-Linux.deb (amd64) ou -Linux-ARM.deb (arm64). Sem --arch, a da máquina em que roda.
 
 O pacote leva o código do MUD4all e as bibliotecas que a distribuição não tem. O resto (Python,
 wxPython e a fala) vem dos pacotes do sistema, instalados junto pelo apt.
@@ -17,20 +17,11 @@ import platform
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
-from build_windows import ASSETS, ROOT, read_version
+from build_windows import ROOT, build_key, installer_name, read_version
+from linux_common import ARCHITECTURES, add_libraries, set_permissions, stage_files, write
 
 STAGE = ROOT / "build" / "deb"
-# Python de cada distribuição: 3.11 (Debian 12), 3.12 (Ubuntu 24.04), 3.13 (Debian 13) e 3.14.
-# O miniaudio é compilado, então vai uma cópia para cada um.
-PYTHONS = ("3.11", "3.12", "3.13", "3.14")
-REQUIRED = ("3.11", "3.12")  # sem estes o pacote não é gerado
-PURE_LIBRARIES = ("accessible_output3", "libloader", "platform_utils")  # iguais para qualquer Python
-# Nome da arquitetura no Debian -> nome nos pacotes do pip.
-ARCHITECTURES = {"amd64": "x86_64", "arm64": "aarch64"}
-PLATFORMS = ("manylinux2014", "manylinux_2_17", "manylinux_2_28")
-
 CONTROL = """Package: mud4all
 Version: {version}
 Section: games
@@ -40,36 +31,52 @@ Maintainer: Victor Augusto Borges Dias de Almeida <victorabda@users.noreply.gith
 Installed-Size: {size}
 Depends: python3 (>= 3.11), python3-wxgtk4.0 (>= 4.2), python3-speechd, speech-dispatcher, python3-cffi-backend, python3-platformdirs, xdg-utils
 Homepage: https://github.com/victorabda/mud4all
-Description: Cliente de MUD acessivel para leitores de tela
- MUD4all fala o texto do jogo pelo leitor de tela ou pela voz do sistema, com
- aliases, triggers, teclas e sons, em portugues, espanhol e ingles.
+Description: Cliente de MUD acessível para leitores de tela
+ O MUD4all é um cliente de MUD (jogo de texto multiusuário pela rede) feito
+ para quem joga com leitor de tela. Fala o texto do jogo pelo leitor de tela
+ (como o Orca) ou pela voz do sistema, e tudo funciona pelo teclado.
+ .
+ Recursos principais:
+  - mundos salvos, com login automático e uma aba para cada um;
+  - aliases, triggers, teclas e speedwalk;
+  - scripts do VipMud, importados sem alteração;
+  - sons e músicas pedidos pelo MUD, e logs das sessões;
+  - reconexão automática;
+  - interface em português, espanhol e inglês;
+  - modo terminal, para o console e para SSH.
+ .
+ Inspirado no VipMud 2.0 e escrito do zero. Um projeto BrMUD Engine.
+Bugs: https://github.com/victorabda/mud4all/issues
 """
 
-# -P: não procura módulos na pasta de onde o comando foi chamado.
-LAUNCHER = """#!/bin/sh
-version=$(/usr/bin/python3 -c 'import sys; print("py%d%d" % sys.version_info[:2])')
-PYTHONPATH="/usr/lib/mud4all:/usr/lib/mud4all/vendor/common:/usr/lib/mud4all/vendor/$version${PYTHONPATH:+:$PYTHONPATH}" \\
-    exec /usr/bin/python3 -P -m mud4all "$@"
+COPYRIGHT = """Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: mud4all
+Upstream-Contact: Victor Augusto Borges Dias de Almeida <victorabda@users.noreply.github.com>
+Source: https://github.com/victorabda/mud4all
+
+Files: *
+Copyright: 2026 Victor Augusto Borges Dias de Almeida
+License: GPL-3+ with screen reader libraries exception
+ This program is free software: you can redistribute it and/or modify it under
+ the terms of the GNU General Public License as published by the Free Software
+ Foundation, either version 3 of the License, or (at your option) any later
+ version.
+ .
+ As an additional permission under section 7 of the GNU GPL version 3, you may
+ link or combine MUD4all, or any work based on it, with the libraries used to
+ communicate with screen readers and speech systems, and convey the resulting
+ work. See EXCEPTION.md in this directory for the full text.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
+
+Files: usr/lib/mud4all/vendor/*
+Copyright: see THIRD-PARTY.md, in this directory
+License: MIT
+ The libraries accessible_output3, libloader, platform_utils and miniaudio
+ (pyminiaudio) are distributed under the MIT license by their authors. Their
+ licenses and copyright notices are listed in THIRD-PARTY.md, in this directory.
 """
-
-DESKTOP = """[Desktop Entry]
-Type=Application
-Name=MUD4all
-Comment=Cliente de MUD acessível
-Comment[es]=Cliente de MUD accesible
-Comment[en]=Accessible MUD client
-Exec=mud4all
-Icon=mud4all
-Terminal=false
-Categories=Game;
-Keywords=mud;telnet;rpg;
-"""
-
-
-def pip_install(target: Path, *args: str) -> bool:
-    command = [sys.executable, "-m", "pip", "install", "--no-deps", "--no-compile", "--target", str(target), *args]
-    return subprocess.run(command).returncode == 0
-
 
 def host_architecture() -> str:
     return "arm64" if platform.machine().lower() in ("aarch64", "arm64") else "amd64"
@@ -84,50 +91,18 @@ def read_architecture(args: list) -> str:
     return value[0]
 
 
-def add_libraries(vendor: Path, arch: str) -> None:
-    if not pip_install(vendor / "common", *PURE_LIBRARIES):
-        sys.exit("Não foi possível baixar as bibliotecas de fala.")
-    for python in PYTHONS:
-        target = vendor / ("py" + python.replace(".", ""))
-        options = ["--only-binary=:all:", "--python-version", python]
-        for name in PLATFORMS:
-            options += ["--platform", f"{name}_{ARCHITECTURES[arch]}"]
-        if not pip_install(target, *options, "miniaudio"):
-            if python in REQUIRED:
-                sys.exit(f"Não foi possível baixar o miniaudio para o Python {python}.")
-            print(f"Aviso: sem miniaudio para o Python {python}; nele o programa fica sem som.")
-            shutil.rmtree(target, ignore_errors=True)
-
-
-def write(path: Path, text: str, mode: int = 0o644) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8", newline="\n")
-    path.chmod(mode)
-
-
 def stage(version: str, arch: str) -> None:
     """Monta a pasta com os arquivos nos lugares onde ficarão instalados."""
     shutil.rmtree(STAGE, ignore_errors=True)
-    program = STAGE / "usr" / "lib" / "mud4all"
-    shutil.copytree(ROOT / "mud4all", program / "mud4all", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    add_libraries(program / "vendor", arch)
-    write(STAGE / "usr" / "bin" / "mud4all", LAUNCHER, 0o755)
-    write(STAGE / "usr" / "share" / "applications" / "mud4all.desktop", DESKTOP)
-    icon = STAGE / "usr" / "share" / "icons" / "hicolor" / "512x512" / "apps" / "mud4all.png"
-    icon.parent.mkdir(parents=True)
-    shutil.copyfile(ASSETS / "icon.png", icon)
-    notice = "\n".join((ROOT / name).read_text(encoding="utf-8") for name in ("EXCEPTION.md", "THIRD-PARTY.md", "LICENSE"))
-    write(STAGE / "usr" / "share" / "doc" / "mud4all" / "copyright", notice)
-
-    # Permissões iguais em qualquer máquina: pastas 755, arquivos 644 (o comando fica 755).
-    for path in STAGE.rglob("*"):
-        if path.is_dir():
-            path.chmod(0o755)
-        elif path.name != "mud4all" or path.parent.name != "bin":
-            path.chmod(0o644)
+    stage_files(STAGE, version, None)
+    add_libraries(STAGE / "usr" / "lib" / "mud4all" / "vendor", arch)
+    doc = STAGE / "usr" / "share" / "doc" / "mud4all"
+    write(doc / "copyright", COPYRIGHT)
+    for name in ("EXCEPTION.md", "THIRD-PARTY.md"):  # o texto completo fica ao lado do copyright
+        write(doc / name, (ROOT / name).read_text(encoding="utf-8"))
+    set_permissions(STAGE, STAGE / "usr" / "bin" / "mud4all")
     size = sum(p.stat().st_size for p in STAGE.rglob("*") if p.is_file()) // 1024
     write(STAGE / "DEBIAN" / "control", CONTROL.format(version=version, arch=arch, size=size))
-    STAGE.chmod(0o755)
 
 
 def main() -> None:
@@ -142,7 +117,7 @@ def main() -> None:
     if stage_only:
         print(f"Pasta montada em {STAGE.relative_to(ROOT)}")
         return
-    target = ROOT / "dist" / f"mud4all_{version}_{arch}.deb"
+    target = ROOT / "dist" / installer_name(version, "deb", build_key("linux", ARCHITECTURES[arch]))
     target.parent.mkdir(exist_ok=True)
     print("Etapa 2 de 2: criando o pacote...", flush=True)
     subprocess.run(["dpkg-deb", "--root-owner-group", "--build", str(STAGE), str(target)], check=True)

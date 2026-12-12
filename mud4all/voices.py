@@ -176,16 +176,21 @@ def group_by_language(
 
 
 def pick_default(voices: list[Voice], lang: str = "pt") -> Voice | None:
-    """Primeira voz do idioma pedido, preferindo pt-BR."""
+    """Primeira voz do idioma pedido, preferindo pt-BR.
+
+    Sem nenhuma, a primeira de outro idioma do menu (inglês, depois espanhol), para o motor não ficar
+    com uma voz que o menu não mostra como escolhida. None se não houver voz em nenhum deles.
+    """
     def norm(v: Voice) -> str:
         return v.lang.replace("_", "-").lower()
 
     for v in voices:
         if norm(v) == "pt-br":
             return v
-    for v in voices:
-        if norm(v).startswith(lang):
-            return v
+    for code in (lang,) + tuple(c for c in MENU_LANGUAGES if c != lang):
+        for v in voices:
+            if norm(v).startswith(code):
+                return v
     return None
 
 

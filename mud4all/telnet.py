@@ -15,6 +15,7 @@ import socket
 from typing import Any, Callable
 
 from . import __version__
+from .build import client_id
 from .i18n import _
 
 IAC, DONT, DO, WONT, WILL, SB, SE, GA, EOR = 255, 254, 253, 252, 251, 250, 240, 249, 239
@@ -30,8 +31,8 @@ CHARSET_REQUEST, CHARSET_ACCEPTED, CHARSET_REJECTED = 1, 2, 3
 
 # Respostas sucessivas a TTYPE SEND (MTTS): nome do cliente, terminal e
 # capacidades. MTTS 13 = ANSI (1) + UTF-8 (4) + 256 cores (8).
-TERMINAL_TYPES = (b"MUD4ALL", b"XTERM-256COLOR", b"MTTS 13")
-CLIENT_NAME = "mud4all"
+CLIENT_NAME = client_id()  # diz também a compilação (sistema e processador)
+TERMINAL_TYPES = (CLIENT_NAME.encode("ascii"), b"XTERM-256COLOR", b"MTTS 13")
 GMCP_SUPPORTS = ["Char 1", "Char.Vitals 1", "Char.Status 1", "Room 1", "Comm.Channel 1"]
 MEDIA_SUPPORT = "Client.Media 1"  # sons por GMCP; só com os sons do MUD ligados no mundo
 

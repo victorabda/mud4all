@@ -3,8 +3,8 @@
 Uso, na pasta do projeto:
     .venv/bin/python packaging/build_macos.py
 
-Resultado: dist/MUD4all.app e dist/MUD4all-<versão>-macOS-AppleSilicon.dmg
-(ou -Intel, conforme o processador do Mac que gera).
+Resultado: dist/MUD4all.app e dist/MUD4all-<versão>-macOS.dmg
+(ou -macOS-Intel, conforme o processador do Mac que gera).
 
 O programa recebe só uma assinatura local ("ad hoc"), sem a conta de desenvolvedor da Apple:
 na primeira abertura o macOS bloqueia, e o jogador libera em Ajustes do Sistema.
@@ -20,7 +20,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from build_windows import ASSETS, PACKAGING, ROOT, read_version
+from build_windows import ASSETS, PACKAGING, ROOT, installer_name, read_version
 
 BUNDLE_ID = "br.com.brmud.mud4all"
 APP = ROOT / "dist" / "MUD4all.app"
@@ -107,8 +107,7 @@ def sign() -> None:
 
 
 def make_dmg(version: str) -> Path:
-    chip = "AppleSilicon" if platform.machine() == "arm64" else "Intel"
-    target = ROOT / "dist" / f"MUD4all-{version}-macOS-{chip}.dmg"
+    target = ROOT / "dist" / installer_name(version, "dmg")
     stage = ROOT / "build" / "dmg"
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True)

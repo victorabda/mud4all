@@ -44,7 +44,7 @@ def system_language(system_locale: str | None = None) -> str:
     """Idioma do sistema entre os suportados; português quando não for espanhol nem inglês."""
     names = [system_locale] if system_locale else []
     if not names:
-        # No Mac vale o idioma escolhido nos Ajustes do Sistema; depois, as variáveis do terminal.
+        # No macOS vale o idioma escolhido nos Ajustes do Sistema; depois, as variáveis do terminal.
         names = [_macos_language()] + [os.environ.get(var, "") for var in ("LC_ALL", "LC_MESSAGES", "LANG")]
         try:
             names.append(locale.getlocale()[0] or "")
@@ -131,6 +131,8 @@ ES: dict[str, str] = {
     "&Conexão": "&Conexión",
     "&Mundos...\tCtrl+Shift+C": "&Mundos...\tCtrl+Shift+C",
     "Conexão &rápida...\tCtrl+Shift+R": "Conexión &rápida...\tCtrl+Shift+R",
+    "&Salvar mundo...": "&Guardar mundo...",
+    "Mundo {name} salvo.": "Mundo {name} guardado.",
     "R&econectar\tCtrl+R": "R&econectar\tCtrl+R",
     "&Desconectar": "&Desconectar",
     "&Preferências...\tCtrl+,": "&Preferencias...\tCtrl+,",
@@ -172,6 +174,8 @@ ES: dict[str, str] = {
     "Ajustes: fala padrão (mudanças ficam em {name})": "Ajustes: voz predeterminada (los cambios se guardan en {name})",
     "Voltar à fala &padrão neste mundo": "Volver a la voz &predeterminada en este mundo",
     "Fala do MUD &ligada\tCtrl+Shift+F": "Voz del MUD &activada\tCtrl+Shift+F",
+    "Parar de &falar agora\tCtrl+Shift+P": "Dejar de &hablar ahora\tCtrl+Shift+P",
+    "Fala parada.": "Voz detenida.",
     "Fala do MUD &desligada\tCtrl+Shift+F": "Voz del MUD &desactivada\tCtrl+Shift+F",
     "Ler &prompt": "Leer &prompt",
     "&Motor de fala": "&Motor de voz",
@@ -405,6 +409,8 @@ ES: dict[str, str] = {
     # Sobre
     "Sobre": "Acerca de",
     "Versão {version}": "Versión {version}",
+    "Windows 7 e 8": "Windows 7 y 8",
+    "Windows de 32 bits": "Windows de 32 bits",
     "{app}, versão {version}.": "{app}, versión {version}.",
     "Cliente de MUD acessível": "Cliente de MUD accesible",
     "Código-fonte:": "Código fuente:",
@@ -423,6 +429,8 @@ EN: dict[str, str] = {
     "&Conexão": "&Connection",
     "&Mundos...\tCtrl+Shift+C": "&Worlds...\tCtrl+Shift+C",
     "Conexão &rápida...\tCtrl+Shift+R": "&Quick connect...\tCtrl+Shift+R",
+    "&Salvar mundo...": "&Save world...",
+    "Mundo {name} salvo.": "World {name} saved.",
     "R&econectar\tCtrl+R": "R&econnect\tCtrl+R",
     "&Desconectar": "&Disconnect",
     "&Preferências...\tCtrl+,": "&Preferences...\tCtrl+,",
@@ -464,6 +472,8 @@ EN: dict[str, str] = {
     "Ajustes: fala padrão (mudanças ficam em {name})": "Settings: default speech (changes are saved in {name})",
     "Voltar à fala &padrão neste mundo": "Go back to the &default speech in this world",
     "Fala do MUD &ligada\tCtrl+Shift+F": "MUD speech &on\tCtrl+Shift+F",
+    "Parar de &falar agora\tCtrl+Shift+P": "Stop &talking now\tCtrl+Shift+P",
+    "Fala parada.": "Speech stopped.",
     "Fala do MUD &desligada\tCtrl+Shift+F": "MUD speech o&ff\tCtrl+Shift+F",
     "Ler &prompt": "Read &prompt",
     "&Motor de fala": "Speech &engine",
@@ -697,6 +707,8 @@ EN: dict[str, str] = {
     # Sobre
     "Sobre": "About",
     "Versão {version}": "Version {version}",
+    "Windows 7 e 8": "Windows 7 and 8",
+    "Windows de 32 bits": "32-bit Windows",
     "{app}, versão {version}.": "{app}, version {version}.",
     "Cliente de MUD acessível": "Accessible MUD client",
     "Código-fonte:": "Source code:",
@@ -714,7 +726,7 @@ EN: dict[str, str] = {
 ES.update({
     "Aperte a &tecla:": "Pulse la &tecla:",
     "Com o cursor neste campo, aperte a tecla ou a combinação. Tab passa para o próximo.": "Con el cursor en este campo, pulse la tecla o la combinación. Tab pasa al siguiente.",
-    "No Mac, as teclas F podem pedir a tecla fn junto.": "En Mac, las teclas F pueden necesitar la tecla fn.",
+    "No macOS, as teclas F podem pedir a tecla fn junto.": "En macOS, las teclas F pueden necesitar la tecla fn.",
     "Ou escol&ha na lista:": "O elija en la &lista:",
     "Na lista: Enter edita, {mod}+N cria, {mod}+D duplica, Espaço liga ou desliga, Delete exclui e Esc fecha.": "En la lista: Enter edita, {mod}+N crea, {mod}+D duplica, Espacio activa o desactiva, Delete elimina y Esc cierra.",
     "{name} excluído.": "{name} eliminado.",
@@ -912,7 +924,7 @@ ES.update({
 EN.update({
     "Aperte a &tecla:": "Press the &key:",
     "Com o cursor neste campo, aperte a tecla ou a combinação. Tab passa para o próximo.": "With the cursor in this field, press the key or combination. Tab moves to the next one.",
-    "No Mac, as teclas F podem pedir a tecla fn junto.": "On a Mac, the F keys may need the fn key.",
+    "No macOS, as teclas F podem pedir a tecla fn junto.": "On macOS, the F keys may need the fn key.",
     "Ou escol&ha na lista:": "Or c&hoose from the list:",
     "Na lista: Enter edita, {mod}+N cria, {mod}+D duplica, Espaço liga ou desliga, Delete exclui e Esc fecha.": "In the list: Enter edits, {mod}+N creates, {mod}+D duplicates, Space turns on or off, Delete deletes and Esc closes.",
     "{name} excluído.": "{name} deleted.",
@@ -1303,9 +1315,9 @@ EN.update({
 TRANSLATIONS = {"es": ES, "en": EN}
 
 # Ajuda do modo terminal (terminal.HELP_TEXT, em português).
-TERMINAL_HELP = 'Comandos do MUD4all (o que não começa com / vai para o MUD):\n  /mundos                 lista os mundos salvos\n  /conectar NOME          conecta a um mundo salvo (nome ou número da lista)\n  /conectar ENDEREÇO PORTA\n  /novo                   cria um mundo\n  /editar NOME            edita um mundo\n  /excluir NOME           exclui um mundo\n  /padrao NOME            liga ou desliga a conexão ao abrir o programa\n  /reconectar             conecta de novo\n  /desconectar            fecha a conexão\n  /fala                   liga ou desliga a fala do MUD4all\n  /log                    liga ou desliga o log deste mundo\n  /scripts                lista os arquivos do VipMud importados e os erros\n  /importar CAMINHO [MUNDO] importa um arquivo .set do VipMud\n  /variaveis              lista as variáveis dos scripts\n  /parar                  para alarmes, esperas e o envio dos scripts\n  /ajuda                  mostra esta ajuda\n  /sair                   fecha o programa (ou Ctrl+D)\nPara enviar ao MUD uma linha começada por /, digite // no lugar.'
-ES[TERMINAL_HELP] = 'Comandos de MUD4all (lo que no empieza con / va al MUD):\n  /mundos                 lista los mundos guardados\n  /conectar NOMBRE        conecta a un mundo guardado (nombre o número de la lista)\n  /conectar DIRECCIÓN PUERTO\n  /nuevo                  crea un mundo\n  /editar NOMBRE          edita un mundo\n  /eliminar NOMBRE        elimina un mundo\n  /predeterminado NOMBRE  activa o desactiva la conexión al abrir el programa\n  /reconectar             conecta de nuevo\n  /desconectar            cierra la conexión\n  /voz                    activa o desactiva la voz de MUD4all\n  /log                    activa o desactiva el registro de este mundo\n  /scripts                lista los archivos de VipMud importados y los errores\n  /importar RUTA [MUNDO]  importa un archivo .set de VipMud\n  /variables              lista las variables de los scripts\n  /detener                detiene alarmas, esperas y el envío de los scripts\n  /ayuda                  muestra esta ayuda\n  /salir                  cierra el programa (o Ctrl+D)\nPara enviar al MUD una línea que empieza con /, escribe // en su lugar.'
-EN[TERMINAL_HELP] = "MUD4all commands (anything not starting with / goes to the MUD):\n  /worlds                 lists the saved worlds\n  /connect NAME           connects to a saved world (name or list number)\n  /connect ADDRESS PORT\n  /new                    creates a world\n  /edit NAME              edits a world\n  /delete NAME            deletes a world\n  /default NAME           turns connecting at startup on or off\n  /reconnect              connects again\n  /disconnect             closes the connection\n  /speech                 turns MUD4all speech on or off\n  /log                    turns this world's log on or off\n  /scripts                lists the imported VipMud files and their errors\n  /import PATH [WORLD]    imports a VipMud .set file\n  /variables              lists the script variables\n  /stop                   stops alarms, waits and the scripts' sending\n  /help                   shows this help\n  /quit                   closes the program (or Ctrl+D)\nTo send the MUD a line starting with /, type // instead."
+TERMINAL_HELP = 'Comandos do MUD4all (o que não começa com / vai para o MUD):\n\n  /mundos                   lista os mundos salvos\n  /conectar NOME            conecta a um mundo salvo (nome ou número da lista)\n  /conectar ENDEREÇO PORTA\n  /novo                     cria um mundo\n  /editar NOME              edita um mundo\n  /excluir NOME             exclui um mundo\n  /padrao NOME              liga ou desliga a conexão ao abrir o programa\n  /reconectar               conecta de novo\n  /desconectar              fecha a conexão\n  /fala                     liga ou desliga a fala do MUD4all\n  /log                      liga ou desliga o log deste mundo\n  /scripts                  lista os arquivos do VipMud importados e os erros\n  /importar CAMINHO [MUNDO] importa um arquivo .set do VipMud\n  /variaveis                lista as variáveis dos scripts\n  /parar                    para alarmes, esperas e o envio dos scripts\n  /ajuda                    mostra esta ajuda\n  /sair                     fecha o programa (ou Ctrl+D)\n\nPara enviar ao MUD uma linha começada por /, digite // no lugar.'
+ES[TERMINAL_HELP] = 'Comandos de MUD4all (lo que no empieza con / va al MUD):\n\n  /mundos                 lista los mundos guardados\n  /conectar NOMBRE        conecta a un mundo guardado (nombre o número de la lista)\n  /conectar DIRECCIÓN PUERTO\n  /nuevo                  crea un mundo\n  /editar NOMBRE          edita un mundo\n  /eliminar NOMBRE        elimina un mundo\n  /predeterminado NOMBRE  activa o desactiva la conexión al abrir el programa\n  /reconectar             conecta de nuevo\n  /desconectar            cierra la conexión\n  /voz                    activa o desactiva la voz de MUD4all\n  /log                    activa o desactiva el registro de este mundo\n  /scripts                lista los archivos de VipMud importados y los errores\n  /importar RUTA [MUNDO]  importa un archivo .set de VipMud\n  /variables              lista las variables de los scripts\n  /detener                detiene alarmas, esperas y el envío de los scripts\n  /ayuda                  muestra esta ayuda\n  /salir                  cierra el programa (o Ctrl+D)\n\nPara enviar al MUD una línea que empieza con /, escribe // en su lugar.'
+EN[TERMINAL_HELP] = "MUD4all commands (anything not starting with / goes to the MUD):\n\n  /worlds                 lists the saved worlds\n  /connect NAME           connects to a saved world (name or list number)\n  /connect ADDRESS PORT\n  /new                    creates a world\n  /edit NAME              edits a world\n  /delete NAME            deletes a world\n  /default NAME           turns connecting at startup on or off\n  /reconnect              connects again\n  /disconnect             closes the connection\n  /speech                 turns MUD4all speech on or off\n  /log                    turns this world's log on or off\n  /scripts                lists the imported VipMud files and their errors\n  /import PATH [WORLD]    imports a VipMud .set file\n  /variables              lists the script variables\n  /stop                   stops alarms, waits and the scripts' sending\n  /help                   shows this help\n  /quit                   closes the program (or Ctrl+D)\n\nTo send the MUD a line starting with /, type // instead."
 
 ES[ABOUT_TEXT] = ABOUT_TEXT_ES
 EN[ABOUT_TEXT] = ABOUT_TEXT_EN

@@ -25,7 +25,7 @@ To save a world and log in automatically:
 
 Next time, MUD4all waits for the game to ask for the name and password and answers for you. In the field for commands to send on connect, one per line, write what you want to do right after logging in.
 
-A default world connects when the program opens. To connect without saving, use Quick connect ({mod}+Shift+R).
+A default world connects when the program opens. To connect without saving, use Quick connect ({mod}+Shift+R). Afterwards, Connection, Save world opens the form already filled in, for you to check and save.
 
 Each world opens in a tab. {mod}+1 to {mod}+9 switch tabs and {mod}+W closes one. Only the active tab speaks.
 
@@ -194,7 +194,7 @@ Let's make F5 look around.
 
 1. Open the Scripts menu and choose Keys.
 2. Press {mod}+N to create a new one.
-3. The cursor is already in the "Press the key" field. Press F5. On a Mac you may need to hold the fn key too.
+3. The cursor is already in the "Press the key" field. Press F5. On macOS you may need to hold the fn key too.
 4. Press Tab until "Send these commands (one per line)" and write: look
 5. Save.
 
@@ -427,6 +427,7 @@ Up or Down arrow: previous commands.
 Tab: switches between the game text and the command line.
 Ctrl: stops speech.
 {mod}+Shift+F: turns speech on and off.
+{mod}+Shift+P: stops speaking right away.
 {alt}+1 to {alt}+9: repeats the last lines.
 {mod}+Shift+Up or Down: faster or slower speech.
 {mod}+Shift+V: voice types.
@@ -460,7 +461,7 @@ Ignore blank lines is on by default: empty lines are not shown, so the screen re
 
 If accented letters look wrong, change the encoding.
 
-The language (Português, Español or English) is in Preferences, in the Home menu (on a Mac, in the MUD4all menu)."""),
+The language (Português, Español or English) is in Preferences, in the Home menu (on macOS, in the MUD4all menu)."""),
 
     ("problems", "If something goes wrong", """\
 The program does not speak: check that speech is on ({mod}+Shift+F) and try another engine in the Speech menu. On macOS, to speak through VoiceOver, open VoiceOver Utility and allow it to be controlled with AppleScript.

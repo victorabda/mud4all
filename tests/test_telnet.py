@@ -4,6 +4,7 @@ import socket
 
 import pytest
 
+from mud4all.build import client_id
 from mud4all.telnet import (
     DO, DONT, IAC, SB, SE, WILL, WONT, GA, OPT_ECHO, OPT_TTYPE,
     LineBuffer, TelnetConnection, TelnetParser, connect_problem, escape_iac,
@@ -28,7 +29,7 @@ def test_negotiation_replies():
 def test_ttype_subnegotiation_cycles_mtts():
     p = TelnetParser()
     _, rep = p.feed(bytes([IAC, DO, OPT_TTYPE, IAC, SB, OPT_TTYPE, 1, IAC, SE]))
-    assert rep == bytes([IAC, WILL, OPT_TTYPE, IAC, SB, OPT_TTYPE, 0]) + b"MUD4ALL" + bytes([IAC, SE])
+    assert rep == bytes([IAC, WILL, OPT_TTYPE, IAC, SB, OPT_TTYPE, 0]) + client_id().encode() + bytes([IAC, SE])
     send = bytes([IAC, SB, OPT_TTYPE, 1, IAC, SE])
     names = [p.feed(send)[1][4:-2] for _ in range(3)]
     assert names == [b"XTERM-256COLOR", b"MTTS 13", b"MTTS 13"]

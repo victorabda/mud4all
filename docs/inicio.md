@@ -48,6 +48,7 @@ scripts antes de enviar.
 **Automação**
 
 - `mud4all.scripts`: separador de comandos, aliases, triggers e keys.
+- `mud4all.build`: qual compilação está rodando (nome enviado ao MUD e nome dos instaladores).
 - `mud4all.walk`: caminhos gravados (speedwalk).
 - `mud4all.completion`: completar palavras.
 - `mud4all.patterns`: os curingas usados nos padrões.

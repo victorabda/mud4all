@@ -47,23 +47,25 @@ _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 
 HELP_TEXT = (
     "Comandos do MUD4all (o que não começa com / vai para o MUD):\n"
-    "  /mundos                 lista os mundos salvos\n"
-    "  /conectar NOME          conecta a um mundo salvo (nome ou número da lista)\n"
+    "\n"
+    "  /mundos                   lista os mundos salvos\n"
+    "  /conectar NOME            conecta a um mundo salvo (nome ou número da lista)\n"
     "  /conectar ENDEREÇO PORTA\n"
-    "  /novo                   cria um mundo\n"
-    "  /editar NOME            edita um mundo\n"
-    "  /excluir NOME           exclui um mundo\n"
-    "  /padrao NOME            liga ou desliga a conexão ao abrir o programa\n"
-    "  /reconectar             conecta de novo\n"
-    "  /desconectar            fecha a conexão\n"
-    "  /fala                   liga ou desliga a fala do MUD4all\n"
-    "  /log                    liga ou desliga o log deste mundo\n"
-    "  /scripts                lista os arquivos do VipMud importados e os erros\n"
+    "  /novo                     cria um mundo\n"
+    "  /editar NOME              edita um mundo\n"
+    "  /excluir NOME             exclui um mundo\n"
+    "  /padrao NOME              liga ou desliga a conexão ao abrir o programa\n"
+    "  /reconectar               conecta de novo\n"
+    "  /desconectar              fecha a conexão\n"
+    "  /fala                     liga ou desliga a fala do MUD4all\n"
+    "  /log                      liga ou desliga o log deste mundo\n"
+    "  /scripts                  lista os arquivos do VipMud importados e os erros\n"
     "  /importar CAMINHO [MUNDO] importa um arquivo .set do VipMud\n"
-    "  /variaveis              lista as variáveis dos scripts\n"
-    "  /parar                  para alarmes, esperas e o envio dos scripts\n"
-    "  /ajuda                  mostra esta ajuda\n"
-    "  /sair                   fecha o programa (ou Ctrl+D)\n"
+    "  /variaveis                lista as variáveis dos scripts\n"
+    "  /parar                    para alarmes, esperas e o envio dos scripts\n"
+    "  /ajuda                    mostra esta ajuda\n"
+    "  /sair                     fecha o programa (ou Ctrl+D)\n"
+    "\n"
     "Para enviar ao MUD uma linha começada por /, digite // no lugar."
 )
 
@@ -772,6 +774,11 @@ class TerminalClient:
         else:
             self.say(_("Cancelado."))
 
+    def show_help(self) -> None:
+        """Mostra a lista de comandos, separada do que veio antes por uma linha em branco."""
+        self.show("")
+        self.show(_(HELP_TEXT))
+
     # ----- ciclo principal -----
     async def run(
         self,
@@ -795,6 +802,8 @@ class TerminalClient:
 
         background = asyncio.ensure_future(keep_going())
         try:
+            if host or world_name or self.worlds.default is not None:
+                self.show_help()
             if host:
                 await self.connect(host, port)
             elif world_name:
@@ -804,6 +813,7 @@ class TerminalClient:
                 await self.connect(w.host, w.port, w)
             else:
                 self.list_worlds()
+                self.show_help()
             while True:
                 line = await lines.get()
                 if line is None or not await self.handle_input(line):
@@ -814,6 +824,8 @@ class TerminalClient:
             await self.disconnect()
             self.vip_manager.save_variables(force=True)
             self.stop_log()
+            if self.speech is not None:
+                self.speech.close()
             self.player.close()
 
 
